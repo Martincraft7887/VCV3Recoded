@@ -3,7 +3,9 @@ import haxe.io.Path;
 import haxe.Timer;
 import Xml;
 
-public var modcharts = Reflect.field(FlxG.save.data, "voiidModcharts") != false;
+public var noteModchartsEnabled:Bool = true;
+public var shaderModchartsEnabled:Bool = true;
+public var modcharts:Bool = true;
 public var opponentPlay = PlayState.opponentMode;
 public var camOther:FlxCamera;
 
@@ -50,6 +52,18 @@ var activeLegacyModchart:Bool = false;
 var modchartXMLPathCache:String = null;
 var modchartXMLTextCache:String = null;
 
+function cancelOverlappedEvents(event:Dynamic) {
+	if (event == null || event.itemIndex == null) return;
+	var i = 0;
+	while (i < events.length) {
+		var active = events[i];
+		if (active.itemIndex == event.itemIndex && active.time != null && active.time > 0)
+			events.splice(i, 1);
+		else
+			i++;
+	}
+}
+
 inline function isNewModchartText(text:String):Bool {
 	if (text == null) return false;
 
@@ -65,12 +79,51 @@ inline function isNewModchartText(text:String):Bool {
 	return rootTag.indexOf('format="2"') >= 0 || rootTag.indexOf("format='2'") >= 0;
 }
 
-function ensureModchartOption() {
-	if (Reflect.field(FlxG.save.data, "voiidModcharts") == null) {
-		Reflect.setField(FlxG.save.data, "voiidModcharts", true);
-		FlxG.save.flush();
-	}
-	modcharts = Reflect.field(FlxG.save.data, "voiidModcharts") != false;
+function ensureModchartOptions() {
+	var old = Reflect.field(FlxG.save.data, "voiidModcharts");
+	if (Reflect.field(FlxG.save.data, "voiidNoteModcharts") == null) Reflect.setField(FlxG.save.data, "voiidNoteModcharts", old == null || old != false);
+	if (Reflect.field(FlxG.save.data, "voiidShaderModcharts") == null) Reflect.setField(FlxG.save.data, "voiidShaderModcharts", old == null || old != false);
+	FlxG.save.flush();
+	noteModchartsEnabled = Reflect.field(FlxG.save.data, "voiidNoteModcharts") != false;
+	shaderModchartsEnabled = Reflect.field(FlxG.save.data, "voiidShaderModcharts") != false;
+	modcharts = noteModchartsEnabled || shaderModchartsEnabled || hasStageHueItem() || hasCameraZoomEvents();
+}
+
+function hasStageHueItem():Bool {
+	try {
+		var xml = getModchartXML();
+		if (xml == null) return false;
+		for (list in xml.elementsNamed("Init")) {
+			if (list.elementsNamed("StageHue").hasNext()) return true;
+		}
+	} catch(e:Dynamic) {}
+	return false;
+}
+
+function hasCameraZoomEvents():Bool {
+	try {
+		var xml = getModchartXML();
+		if (xml == null) return false;
+		for (list in xml.elementsNamed("Events")) {
+			for (event in list.elementsNamed("Event")) {
+				var type = event.get("type");
+				if (type == null) continue;
+				type = type.toLowerCase();
+				if (type == "addcamerazoom" || type == "addhudzoom" || type == "addcameraangle" || type == "addhudangle") return true;
+			}
+		}
+	} catch(e:Dynamic) {}
+	return false;
+}
+
+function isModchartItemEnabled(name:String):Bool {
+	var type = name.toLowerCase();
+	if (type == "addcamerazoom" || type == "addhudzoom" || type == "addcameraangle" || type == "addhudangle") return true;
+	if (type == "modifier" || type == "legacymodifier" || type == "funkinmodifier") return noteModchartsEnabled;
+	if (type == "stagehue") return true;
+	if (type == "shader" || type == "stagecolor") return shaderModchartsEnabled;
+	if (!noteModchartsEnabled && !shaderModchartsEnabled) return false;
+	return modcharts;
 }
 
 function getModchartXMLPath():String {
@@ -230,12 +283,12 @@ function loadNewModchart() {
 	if (xml == null) return;
 
 	for (name => script in itemScripts) {
-		script.call("setupDefaultsGame", []);
+		if (isModchartItemEnabled(name)) script.call("setupDefaultsGame", []);
 	}
 
 	for (list in xml.elementsNamed("Init")) {
 		for (name => script in itemScripts) {
-			script.call("setupItemsFromXMLGame", [list]);
+			if (isModchartItemEnabled(name)) script.call("setupItemsFromXMLGame", [list]);
 		}
 	}
 	
@@ -255,7 +308,7 @@ function loadNewModchart() {
 		}
 	}
 	for (name => script in itemScripts) {
-		script.call("postXMLLoadGame", [xml]);
+		if (isModchartItemEnabled(name)) script.call("postXMLLoadGame", [xml]);
 	}
 	// Cache this once after every timeline item has been created. The frame loop
 	// can then touch only actual iTime shaders, like the legacy loader does.
@@ -288,6 +341,7 @@ function syncModchartToStep(step:Float, skipImpulses:Bool = true) {
 		if (step < e.step) break;
 
 		if (!(skipImpulses && isImpulseEvent(e))) {
+			cancelOverlappedEvents(e);
 			var done = eventUpdateFuncs[e.type](step, e);
 			if (!done) events.push(e);
 		}
@@ -318,6 +372,7 @@ function consumeDueEvents(currentStep:Float) {
 		var e = originalEvents[nextEventIndex];
 		if (currentStep < e.step) break;
 
+		cancelOverlappedEvents(e);
 		if (!eventUpdateFuncs[e.type](currentStep, e))
 			events.push(e);
 		nextEventIndex++;
@@ -333,7 +388,7 @@ function ensureOtherCamera() {
 }
 
 function create() {
-	ensureModchartOption();
+	ensureModchartOptions();
 	// camOther is also used by non-modchart systems such as Skip, lyrics and
 	// mechanic overlays. It must exist even when XML modcharts are disabled.
 	if (!modcharts) {
@@ -344,8 +399,11 @@ function create() {
 	activeLegacyModchart = useLegacyLoader();
 	if (activeLegacyModchart) {
 		var legacyLoader = importScript("data/scripts/loaders/vcLegacyModcharts.hx");
-		if (legacyLoader != null)
+		if (legacyLoader != null) {
 			legacyLoader.set("modchartXMLText", modchartXMLTextCache);
+			legacyLoader.set("noteModchartsEnabled", noteModchartsEnabled);
+			legacyLoader.set("shaderModchartsEnabled", shaderModchartsEnabled);
+		}
 		return;
 	}
 

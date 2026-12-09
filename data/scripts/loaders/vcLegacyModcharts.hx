@@ -2,7 +2,9 @@ import Xml;
 import haxe.Timer;
 var enabled = Options.gameplayShaders;
 
-public var modcharts = Reflect.field(FlxG.save.data, "voiidModcharts") != false;
+public var noteModchartsEnabled:Bool = true;
+public var shaderModchartsEnabled:Bool = true;
+public var modcharts:Bool = true;
 public var opponentPlay = PlayState.opponentMode;
 public var showOnlyStrums = false;
 
@@ -65,6 +67,8 @@ function getEventTypeID(name) {
 		case "tweenModifierValue": return 3;
 		case "addCameraZoom": return 4;
 		case "addHUDZoom": return 5;
+		case "addCameraAngle": return 6;
+		case "addHUDAngle": return 7;
 	}
 	return -1;
 }
@@ -123,7 +127,7 @@ function loadEvents() {
 	var xml = Xml.parse(xmlText).firstElement();
 	modchartXMLText = null;
 
-	if (xml.get("noteModchart") == "true") {
+	if (xml.get("noteModchart") == "true" && noteModchartsEnabled) {
 		legacyNoteModchart = true;
 		importScript("data/scripts/loaders/modchartManager.hx");
 		trace("vcLegacyModcharts: noteModchart true, imported legacy modchartManager");
@@ -133,6 +137,7 @@ function loadEvents() {
 		for (event in list.elementsNamed("Event")) {
 			switch(event.get("type")) {
 				case "initShader":
+					if (!shaderModchartsEnabled) continue;
 					var path = event.get("shader");
 
 					var s = new CustomShader(legacyShaderRoot + path);
@@ -165,6 +170,7 @@ function loadEvents() {
 						iTimeShaderData.push(iTimeData);
 					}
 				case "setCameraShader":
+if (!shaderModchartsEnabled) continue;
 
 					var s = shaders[getShaderIndex(event.get("name"))];
 					var camName = event.get("camera");
@@ -182,6 +188,7 @@ function loadEvents() {
 						
 
 				case "setShaderProperty":
+					if (!shaderModchartsEnabled) continue;
 					var n = event.get("name") + "." + event.get("property");
 					defaultValueList[getValueIndex(n)] = Std.parseFloat(event.get("value"));
 				case "initModifier":
@@ -214,6 +221,7 @@ function loadEvents() {
 		for (event in list.elementsNamed("Event")) {
 			switch(event.get("type")) {
 				case "setShaderProperty":
+					if (!shaderModchartsEnabled) continue;
 					var n = event.get("name") + "." + event.get("property");
 					if (!valueNameList.contains(n)) {
 						currentValueList[getValueIndex(n)] = defaultValueList[getValueIndex(n)] = Std.parseFloat(event.get("value"));
@@ -228,6 +236,7 @@ function loadEvents() {
 					currentValueList[getValueIndex(n)] = Std.parseFloat(event.get("value"));
 
 				case "tweenShaderProperty":
+					if (!shaderModchartsEnabled) continue;
 					var n = event.get("name") + "." + event.get("property");
 					if (!valueNameList.contains(n)) {
 						currentValueList[getValueIndex(n)] = defaultValueList[getValueIndex(n)] = 0;
@@ -261,7 +270,7 @@ function loadEvents() {
 
 					currentValueList[getValueIndex(n)] = Std.parseFloat(event.get("value"));
 
-				case "addCameraZoom" | "addHUDZoom":
+				case "addCameraZoom" | "addHUDZoom" | "addCameraAngle" | "addHUDAngle":
 					events.push({
 						"type": getEventTypeID(event.get("type")),
 						"step": Std.parseFloat(event.get("step")),
@@ -409,6 +418,12 @@ function applyLegacyEvent(currentStep:Float, e:Dynamic, skipImpulses:Bool):Bool 
 		case 5:
 			if (!skipImpulses) camHUD.zoom += e.value;
 			return true;
+		case 6:
+			if (!skipImpulses) camGame.angle += e.value;
+			return true;
+		case 7:
+			if (!skipImpulses) camHUD.angle += e.value;
+			return true;
 	}
 	return true;
 }
@@ -459,7 +474,7 @@ function consumeLegacyDueEvents(currentStep:Float) {
 }
 
 function postUpdate(elapsed) {
-	if (!modcharts) return;
+	if (!noteModchartsEnabled && !shaderModchartsEnabled) return;
 
 	// A forward audio correction is not a seek: consumeDueEvents can advance the
 	// cursor normally. Treating it as one rebuilt the whole timeline in one frame
@@ -482,7 +497,7 @@ function postUpdate(elapsed) {
 	}
 	lastModchartSongPosition = Conductor.songPosition;
 
-	for (data in iTimeShaderData) {
+	if (shaderModchartsEnabled) for (data in iTimeShaderData) {
 		if (data.hasSpeed) {
 			data.iTime += (FlxG.elapsed * data.shader.speed);
 			data.shader.iTime = data.iTime;
@@ -536,20 +551,13 @@ function showHUD() {
 
 public var colorswapShader:CustomShader;
 function create() {
-	if (Reflect.field(FlxG.save.data, "voiidModcharts") == null) {
-		Reflect.setField(FlxG.save.data, "voiidModcharts", true);
-		FlxG.save.flush();
-	}
-	modcharts = Reflect.field(FlxG.save.data, "voiidModcharts") != false;
-
+	modcharts = noteModchartsEnabled || shaderModchartsEnabled;
 	camOther = new FlxCamera();
 	camOther.bgColor = 0;
 	FlxG.cameras.add(camOther, false);
-
-
 }
 function postCreate() {
-	if (!modcharts) return;
+	if (!noteModchartsEnabled && !shaderModchartsEnabled) return;
 
 	loadEvents();
 	colorswapShader = shaders[getShaderIndex("colorswap")];

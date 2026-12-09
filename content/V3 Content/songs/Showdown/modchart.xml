@@ -1,4 +1,4 @@
-<Modchart>
+<Modchart stageHueCamHUD="true" format="2">
 	<Init>
 		<Shader camHUD="true" shader="blur" camGame="true" camOther="false" color="#545454" name="blur">
 			<Property name="dirY" value="5"/>

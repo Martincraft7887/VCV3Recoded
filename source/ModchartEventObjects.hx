@@ -142,11 +142,12 @@ class EventRenderer extends funkin.editors.ui.UISprite {
 		for(i in begin...end) {
 			var e = events[i];
 
-			if (e.timelineIndex >= minTimelineIndex && e.timelineIndex < maxTimelineIndex) {
+			var displayIndex = e.displayTimelineIndex != null ? e.displayTimelineIndex : e.timelineIndex;
+			if (displayIndex >= minTimelineIndex && displayIndex < maxTimelineIndex) {
 				var arrowIndex = 0;
 
 				x = e.step * sizeX;
-				y = e.timelineIndex * sizeY;
+				y = displayIndex * sizeY;
 
 				if (e.time != null && e.time > 0) {
 					var sus = (e.value > e.lastValue ? easeSpritesUp[e.easeIndex] : easeSpritesDown[e.easeIndex]);

@@ -20,17 +20,30 @@ function isRejectedVIP():Bool {
 }
 
 function getEchoShader():Dynamic {
-	if (!isRejectedVIP())
-		return colorswapShader;
+    if (!isRejectedVIP()) {
+        var globalStageShader = null;
+        try {
+            globalStageShader = scripts.getVariable("stageHueShader");
+        } catch(e:Dynamic) {}
 
-	if (rejectedEchoShader == null) {
-		rejectedEchoShader = new CustomShader("colorswap");
-		rejectedEchoShader.hue = -0.66;
-	}
+        if (globalStageShader != null) {
+            return globalStageShader;
+        }
 
-	return rejectedEchoShader;
+        // Si aún no existe en las variables globales, creamos uno local de respaldo para que no sea null
+        if (colorswapShader == null) {
+            colorswapShader = new CustomShader("colorswap");
+        }
+        return colorswapShader;
+    }
+
+    if (rejectedEchoShader == null) {
+        rejectedEchoShader = new CustomShader("colorswap");
+        rejectedEchoShader.hue = -0.66;
+    }
+
+    return rejectedEchoShader;
 }
-
 function onEchoCreate(time, name) {
 	
 	switch(name) {
@@ -341,20 +354,29 @@ function onEchoStart(echo) {
 	}
 }
 function onEchoUpdate(echo) {
-	switch(echo.type) {
-		case "attack":
-			if (echo.sprite.animation.curAnim.finished) {
-				echo.finished = true;
-			}
-		case "greedBlast":
-			if (echo.sprite.animation.curAnim.finished) {
-				echo.finished = true;
-			}
-		case "Wiik2":
-			if (echo.splash.visible && echo.splash.animation.curAnim.finished && echo.sprite.animation.curAnim.finished) {
-				echo.finished = true;
-			}
-	}
+    // Asegurar que el shader se mantenga actualizado si cambia dinámicamente
+    var currentShader = getEchoShader();
+    if (echo.sprite != null && echo.sprite.shader != currentShader) {
+        echo.sprite.shader = currentShader;
+    }
+    if (Reflect.hasField(echo, "glove") && echo.glove != null && echo.glove.shader != currentShader) {
+        echo.glove.shader = currentShader;
+    }
+
+    switch(echo.type) {
+        case "attack":
+            if (echo.sprite.animation.curAnim.finished) {
+                echo.finished = true;
+            }
+        case "greedBlast":
+            if (echo.sprite.animation.curAnim.finished) {
+                echo.finished = true;
+            }
+        case "Wiik2":
+            if (echo.splash.visible && echo.splash.animation.curAnim.finished && echo.sprite.animation.curAnim.finished) {
+                echo.finished = true;
+            }
+    }
 }
 function onEchoFinish(echo) {
 	switch(echo.type) {

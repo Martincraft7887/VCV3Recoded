@@ -90,10 +90,11 @@ void main()
 
     rd = rot * rd;
 
-    // avoid division by zero
-    if(abs(rd.z) < 0.0001)
+    // Near-parallel rays produce unstable projection coordinates. Keep the
+    // original frame visible instead of returning transparent black.
+    if(abs(rd.z) < 0.01)
     {
-        gl_FragColor = vec4(0.0);
+        gl_FragColor = flixel_texture2D(bitmap, openfl_TextureCoordv.xy);
         return;
     }
 

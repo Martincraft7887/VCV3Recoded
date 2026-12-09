@@ -221,7 +221,16 @@ function createSongText(song:String, size:Float, spacing:Float, ?data = null) {
 	if (data.sobelIntensity != null) shader.intensity = data.sobelIntensity;
 
 	if (isVIP) {
-		var vipText = new VCSongText(0,0,0, "VIP", size);
+		// credits.json's extraText matches CreditTextExporter and replaces
+		// the small suffix under VIP song titles. Keep VIP as the default.
+		var vipLabel = "VIP";
+		if (data != null && Reflect.field(data, "extraText") != null) {
+			var configuredLabel = StringTools.trim(Std.string(Reflect.field(data, "extraText")));
+			if (configuredLabel.length > 0)
+				vipLabel = configuredLabel;
+		}
+
+		var vipText = new VCSongText(0,0,0, vipLabel, size);
 		vipText.borderStyle = FlxTextBorderStyle.OUTLINE;
 		vipText.letterSpacing = 80;
 		vipText.borderSize = 5;

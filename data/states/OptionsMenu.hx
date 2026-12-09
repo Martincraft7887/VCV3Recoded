@@ -136,10 +136,12 @@ function generateMenu()
 
 	var main = tree[0];
 
-	if (Reflect.field(FlxG.save.data, "voiidModcharts") == null) {
-		Reflect.setField(FlxG.save.data, "voiidModcharts", true);
-		FlxG.save.flush();
-	}
+	var oldModchartSetting = Reflect.field(FlxG.save.data, "voiidModcharts");
+	if (Reflect.field(FlxG.save.data, "voiidNoteModcharts") == null)
+		Reflect.setField(FlxG.save.data, "voiidNoteModcharts", oldModchartSetting == null || oldModchartSetting != false);
+	if (Reflect.field(FlxG.save.data, "voiidShaderModcharts") == null)
+		Reflect.setField(FlxG.save.data, "voiidShaderModcharts", oldModchartSetting == null || oldModchartSetting != false);
+	FlxG.save.flush();
 	if (Reflect.field(FlxG.save.data, "voiidAltNoteTypeTextures") == null) {
 		Reflect.setField(FlxG.save.data, "voiidAltNoteTypeTextures", false);
 		FlxG.save.flush();
@@ -169,7 +171,8 @@ function generateMenu()
 		var menu = new TreeMenuScreen("Voiid Gameplay", "");
 		menu.add(createToggleOption("Botplay", "voiidBotplay", updateBotplayOptionText));
 		menu.add(createToggleOption("No mechanics", "voiidNoMechanics", updateNoMechanicsOptionText));
-		menu.add(createToggleOption("Modcharts", "voiidModcharts", updateModchartsOptionText));
+		menu.add(createToggleOption("Shaders Modcharts", "voiidShaderModcharts", updateShaderModchartsOptionText));
+		menu.add(createToggleOption("Note Modcharts", "voiidNoteModcharts", updateNoteModchartsOptionText));
 		menu.add(createToggleOption("No death", "voiidNoDeath", updateNoDeathOptionText));
 		menu.add(createToggleOption("Punch position", "voiidPunchCenterScreen", updatePunchPositionOptionText));
 		menu.add(createToggleOption("Alt note type textures", "voiidAltNoteTypeTextures", updateAltNoteTypeTexturesOptionText));
@@ -294,9 +297,14 @@ function findOptionByText(main:TreeMenuScreen, text:String):Int {
 	return -1;
 }
 
-function updateModchartsOptionText(option:TextOption) {
-	var enabled = Reflect.field(FlxG.save.data, "voiidModcharts") != false;
-	option.text = "Modcharts: " + (enabled ? "ON" : "OFF");
+function updateShaderModchartsOptionText(option:TextOption) {
+	var enabled = Reflect.field(FlxG.save.data, "voiidShaderModcharts") != false;
+	option.text = "Shaders Modcharts: " + (enabled ? "ON" : "OFF");
+}
+
+function updateNoteModchartsOptionText(option:TextOption) {
+	var enabled = Reflect.field(FlxG.save.data, "voiidNoteModcharts") != false;
+	option.text = "Note Modcharts: " + (enabled ? "ON" : "OFF");
 }
 
 function updateAltNoteTypeTexturesOptionText(option:TextOption) {

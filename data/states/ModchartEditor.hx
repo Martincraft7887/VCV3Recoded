@@ -2,6 +2,7 @@
 import funkin.editors.ui.UISliceSprite;
 import funkin.game.HudCamera;
 import funkin.menus.FreeplayState;
+import funkin.menus.FreeplayState.FreeplaySonglist;
 import funkin.editors.ui.UIText;
 import funkin.editors.ui.UINumericStepper;
 import funkin.editors.ui.UIDropDown;
@@ -20,9 +21,11 @@ import funkin.editors.ui.UISubstateWindow;
 import funkin.backend.utils.SortedArrayUtil;
 import flixel.input.keyboard.FlxKey;
 import funkin.backend.utils.ShaderResizeFix;
+import funkin.backend.assets.AssetSource;
 import flixel.addons.display.FlxBackdrop;
 import funkin.editors.charter.CharterQuantButton;
 import openfl.ui.MouseCursor;
+import openfl.Lib;
 import flixel.group.FlxGroup;
 import flixel.group.FlxSpriteGroup;
 import haxe.xml.Printer;
@@ -52,13 +55,27 @@ public static var ITEM_EDIT_PRESERVED_INIT_NODES = [];
 public static var CURRENT_XML:Xml;
 var dragStartPos = null;
 var isDragging = false;
+var clickedShaderNameColumn = false;
+var clickedTimelineGrid = false;
 
 var isDraggingStage:Bool = false;
 var stagePanLastMouse:FlxPoint = null;
+var isDraggingTimeline:Bool = false;
+var panCursorCaptured:Bool = false;
+var panAnchorX:Float = 0;
+var panAnchorY:Float = 0;
+var panPreviousMouseVisible:Bool = true;
+var timelinePanStartStep:Float = 0;
+var timelinePanStartScrollY:Float = 0;
+var timelinePanStartRowSizeX:Float = 20;
+var timelinePanDeltaX:Float = 0;
+var timelinePanDeltaY:Float = 0;
 var editorCamZoom:Float = 1;
 inline static var EDITOR_CAM_ZOOM_MIN:Float = 0.25;
 inline static var EDITOR_CAM_ZOOM_MAX:Float = 3;
 function destroy() {
+	setPanCursorCapture(false);
+	isDraggingTimeline = false;
 	if (experimentalPreviewScreenPoint != null) {
 		experimentalPreviewScreenPoint.put();
 		experimentalPreviewScreenPoint = null;
@@ -81,8 +98,8 @@ function destroy() {
 	if (editorStageCache != null) {
 		for (name => cachedStage in editorStageCache) {
 			if (cachedStage == null) continue;
-			// Active stage objects still belong to the state and are destroyed by it.
-			// Cached inactive stages were removed from the state, so release those here.
+			
+			
 			if (cachedStage != stage) {
 				var cachedObjects = editorStageObjects.get(name);
 				if (cachedObjects != null) {
@@ -107,6 +124,7 @@ var legacyShaderRoot:String = "legacy/";
 var legacyShaders = ["" => null];
 var legacyNoteModchart:Bool = false;
 var legacyEditorRuntime = null;
+var lastUsedModchartEase:String = "linear";
 
 function ensureLegacyEditorRuntime() {
 	if (legacyEditorRuntime == null)
@@ -135,8 +153,9 @@ public function callItemScriptFromItem(item, func, args) {
 	}
 	var script = itemScripts.get(item.type);
 	if (script != null) {
-		script.call(func, args);
+		return script.call(func, args);
 	}
+	return null;
 }
 
 public function callEventScriptFromItem(item, func, args) {
@@ -232,6 +251,7 @@ var camEditorTop:FlxCamera;
 var camTimelineList:FlxCamera;
 var camTimelineValueList:FlxCamera;
 var camTimeline:FlxCamera;
+var playheadLine:FlxSprite;
 
 var scrollBar:UIScrollBarHorizontal;
 
@@ -255,6 +275,9 @@ var experimentalPreviewChars:Array<Dynamic> = [];
 var experimentalPreviewCharGroups:Array<Dynamic> = [];
 var experimentalPreviewCharData:Array<Dynamic> = [];
 var experimentalPreviewNotes:Array<Dynamic> = [];
+var experimentalPlayfieldStrums:Array<Dynamic> = [];
+var experimentalStrumShaderCache:Array<Dynamic> = [];
+var experimentalPlayfieldPaths:Array<Dynamic> = [];
 var experimentalPreviewWindowNotes:Array<Dynamic> = [];
 var experimentalPreviewLiveVisuals:Array<Dynamic> = [];
 var experimentalPreviewLongSustains:Array<Dynamic> = [];
@@ -269,6 +292,8 @@ var experimentalRTXShaders:Array<Dynamic> = [];
 var experimentalRTXHue:Float = 0;
 var experimentalRTXPointLight:Bool = false;
 var experimentalPreviewScreenPoint:FlxPoint = null;
+var experimentalStrumXTraceFields:Array<Bool> = [];
+var experimentalStrumErrorTraced:Bool = false;
 var experimentalRTXMidpoint:FlxPoint = null;
 var experimentalFrameContextActive:Bool = false;
 var experimentalFrameModTable:Dynamic = null;
@@ -293,14 +318,68 @@ function updateSize() {
 	hoverBox.updateHitbox();
 
 	for (i => ui in timelineUIList) {
-		ui.bg.y = ROW_SIZE_Y*i;
-		ui.nameText.y = ROW_SIZE_Y*i;
-		ui.valueText.y = ROW_SIZE_Y*i;
+		var displayIndex = getDisplayTimelineIndex(i);
+		ui.bg.visible = displayIndex >= 0;
+		ui.nameText.visible = displayIndex >= 0;
+		ui.valueText.visible = displayIndex >= 0;
+		if (displayIndex >= 0) {
+			ui.bg.y = ROW_SIZE_Y * displayIndex;
+			ui.nameText.y = ROW_SIZE_Y * displayIndex;
+			ui.valueText.y = ROW_SIZE_Y * displayIndex;
+		}
 	}
+	for (grp in timelineGroups) {
+		if (grp.bg == null) continue;
+		var groupStart = grp.headerIndex != null ? grp.headerIndex : grp.startIndex;
+		var startRow = getDisplayTimelineIndex(groupStart);
+		grp.bg.visible = startRow >= 0;
+		if (startRow >= 0) {
+			var rowCount = grp.headerIndex != null && grp.collapsed ? 1 : getDisplayTimelineIndex(grp.endIndex) - startRow;
+			grp.bg.y = ROW_SIZE_Y * startRow;
+			grp.bg.setGraphicSize(1280, ROW_SIZE_Y * rowCount);
+			grp.bg.updateHitbox();
+		}
+	}
+	for (event in events) event.displayTimelineIndex = getDisplayTimelineIndex(event.timelineIndex);
+}
+
+function getDisplayTimelineIndex(itemIndex:Int):Int {
+	if (itemIndex < 0 || itemIndex > timelineList.length) return -1;
+	var hiddenBefore = 0;
+	for (grp in timelineGroups) {
+		if (grp.collapsed && itemIndex >= grp.startIndex && itemIndex < grp.endIndex) return -1;
+		if (grp.collapsed && itemIndex >= grp.endIndex) hiddenBefore += grp.endIndex - grp.startIndex;
+	}
+	return itemIndex - hiddenBefore;
+}
+
+function getTimelineItemAtDisplayIndex(displayIndex:Int):Int {
+	for (i in 0...timelineList.length) if (getDisplayTimelineIndex(i) == displayIndex) return i;
+	return -1;
+}
+
+function toggleShaderGroupAt(itemIndex:Int):Bool {
+	for (grp in timelineGroups) {
+		if (grp.headerIndex != null && grp.headerIndex == itemIndex) {
+			grp.collapsed = !grp.collapsed;
+			var name = timelineList[itemIndex];
+			timelineUIList[itemIndex].nameText.text = (grp.collapsed ? "> " : "v ") + name;
+			updateSize();
+			return true;
+		}
+	}
+	return false;
+}
+
+function getVisibleTimelineCount():Int {
+	var count = timelineList.length;
+	for (grp in timelineGroups) if (grp.collapsed) count -= grp.endIndex - grp.startIndex;
+	return count;
 }
 
 var topMenu = [];
 var topMenuSpr = null;
+var difficultyMenuIndex:Int = -1;
 var selectionBox:UISliceSprite;
 var selectedEvents = [];
 var clipboard = [];
@@ -312,25 +391,25 @@ public var quants:Array<Int> = [4, 8, 12, 16, 20, 24, 32, 48, 64, 192];
 
 public var strumLines = [];
 public var downscroll = Options.downscroll;
+var previewNoteSkin:String = "voiid";
 
 function postCreate() {
 
 	eventScripts.clear();
-	for (path in Paths.getFolderContent('data/scripts/modchartEvents/', true, null)) {
+	for (path in Paths.getFolderContent('data/scripts/modchartEvents/', true, AssetSource.MODS)) {
 		if (Path.extension(path) == "hx") {
 			var file = CoolUtil.getFilename(path);
 			eventScripts.set(file, importScript("data/scripts/modchartEvents/" + file + ".hx"));
 		}
 	}
-
 	itemScripts.clear();
-	for (path in Paths.getFolderContent('data/scripts/modchartTimelineItems/', true, null)) {
+	for (path in Paths.getFolderContent('data/scripts/modchartTimelineItems/', true, AssetSource.MODS)) {
 		if (Path.extension(path) == "hx") {
 			var file = CoolUtil.getFilename(path);
 			itemScripts.set(file, importScript("data/scripts/modchartTimelineItems/" + file + ".hx"));
 		}
 	}
-
+	trace('[FunkinModchart] editor scripts discovered item=' + itemScripts.exists("funkinModifier") + ' event=' + eventScripts.exists("tweenModPercent"));
 	topMenu = [
 		{
 			label: "File",
@@ -489,7 +568,7 @@ function postCreate() {
 				},
 				null,
 				{
-					label: "â†‘ Speed 25%",
+					label: "\u2191 Speed 25%",
 					onSelect: _playback_speed_raise
 				},
 				{
@@ -497,7 +576,7 @@ function postCreate() {
 					onSelect: _playback_speed_reset
 				},
 				{
-					label: "â†“ Speed 25%",
+					label: "\u2193 Speed 25%",
 					onSelect: _playback_speed_lower
 				},
 				null,
@@ -523,6 +602,23 @@ function postCreate() {
 			]
 		}
 	];
+	var songDifficulties:Array<String> = [];
+	for (song in FreeplaySonglist.get(false).songs) {
+		if (song.name.toLowerCase() == PlayState.SONG.meta.name.toLowerCase()) {
+			for (difficulty in song.difficulties) {
+				if (difficulty != "" && songDifficulties.indexOf(difficulty) < 0)
+					songDifficulties.push(difficulty);
+			}
+			break;
+		}
+	}
+	if (songDifficulties.length > 0) {
+		var difficultyOptions = [];
+		for (difficulty in songDifficulties)
+			difficultyOptions.push(makeDifficultyMenuItem(difficulty));
+		difficultyMenuIndex = topMenu.length;
+		topMenu.push({label: "Difficulty: " + PlayState.difficulty, childs: difficultyOptions});
+	}
 
 	camGame = FlxG.camera;
 
@@ -547,6 +643,10 @@ function postCreate() {
 	topMenuSpr.scrollFactor.set(1,1);
 	topMenuSpr.cameras = [camEditorTop];
 	add(topMenuSpr);
+	if (difficultyMenuIndex >= 0 && topMenuSpr.members[difficultyMenuIndex] != null) {
+		var difficultyButton = topMenuSpr.members[difficultyMenuIndex];
+		difficultyButton.x = FlxG.width - difficultyButton.bWidth - 8;
+	}
 
 	quants.reverse();
 	for (quant in quants) {
@@ -683,6 +783,15 @@ function postCreate() {
 	add(eventRenderer);
 	eventRenderer.cameras = [camTimeline];
 
+	playheadLine = new FlxSprite(0, 0);
+	playheadLine.makeGraphic(1, 1, FlxColor.YELLOW);
+	playheadLine.setGraphicSize(2, 720/2);
+	playheadLine.updateHitbox();
+	playheadLine.scrollFactor.set(0, 0);
+	playheadLine.cameras = [camTimeline];
+	playheadLine.alpha = 0.9;
+	add(playheadLine);
+
 	selectionBox = new UISliceSprite(0, 0, 2, 2, 'editors/ui/selection');
 	selectionBox.visible = false;
 	selectionBox.scrollFactor.set(1, 1);
@@ -704,8 +813,8 @@ function collectEditorStageObjects(daStage:Stage):Array<Dynamic> {
 	for (name => pos in daStage.characterPoses)
 		if (pos != null && owned.indexOf(pos) < 0) owned.push(pos);
 
-	// Stage adds its objects in XML order. Preserve the state's current ordering
-	// so a cached stage looks identical when it is activated again after a seek.
+	
+	
 	for (member in members)
 		if (member != null && owned.indexOf(member) >= 0) ordered.push(member);
 	for (obj in owned)
@@ -774,8 +883,8 @@ function buildEditorStageChanges() {
 		return a.order - b.order;
 	});
 
-	// Match characterAndStageChanges.hx's preload behavior: pay the load cost
-	// while opening the editor, not on the exact playback frame of the event.
+	
+	
 	for (change in editorStageChanges) {
 		if (editorStageCache.exists(change.stage)) continue;
 		getOrCreateEditorStage(change.stage);
@@ -848,11 +957,14 @@ function createTimelineUI() {
 		bg.color = i % 2 == 1 ? 0xFF272727 : 0xFF545454;
 		timelineUIBG.add(bg);
 
-		var text = new UIText(10, (ROW_SIZE_Y*i),0, name, 15);
+		var groupHeader = false;
+		for (grp in timelineGroups) if (grp.headerIndex != null && grp.headerIndex == i) groupHeader = true;
+		var text = new UIText(10, (ROW_SIZE_Y*i),0, groupHeader ? "v " + name : name, 15);
 		text.cameras = [camTimelineList];
 		timelineUINameText.add(text);
 
-		var valueText = new UIText(10, (ROW_SIZE_Y*i),0, "-", 15);
+		var isSeparator = timelineItems[i] != null && timelineItems[i].isTimelineSeparator == true;
+		var valueText = new UIText(10, (ROW_SIZE_Y*i),0, isSeparator ? "" : "-", 15);
 		valueText.cameras = [camTimelineValueList];
 		timelineUIValueText.add(valueText);
 
@@ -864,9 +976,10 @@ function createTimelineUI() {
 	}
 
 	for (grp in timelineGroups) {
-		grp.bg = new FlxSprite(0, ROW_SIZE_Y * grp.startIndex);
+		var groupStart = grp.headerIndex != null ? grp.headerIndex : grp.startIndex;
+		grp.bg = new FlxSprite(0, ROW_SIZE_Y * groupStart);
 		grp.bg.makeGraphic(1,1);
-		grp.bg.setGraphicSize(1280, ROW_SIZE_Y * (grp.endIndex - grp.startIndex));
+		grp.bg.setGraphicSize(1280, ROW_SIZE_Y * (grp.endIndex - groupStart));
 		grp.bg.updateHitbox();
 		grp.bg.cameras = [camTimeline, camTimelineList, camTimelineValueList];
 		grp.bg.scrollFactor.set(0, 1);
@@ -874,6 +987,7 @@ function createTimelineUI() {
 		grp.bg.alpha = 0.15;
 		timelineUIBG.add(grp.bg);
 	}
+	updateSize();
 }
 
 public var multikeyScales:Array<Float> = [];
@@ -960,13 +1074,95 @@ function getExperimentalSingDirection(strumLineID:Int, id:Int):Int {
 	return lane % 4;
 }
 
-function getExperimentalNoteAnim(strumLineID:Int, id:Int, part:Int):String {
+function getExperimentalPreviewFrames(path:String):Dynamic {
+	return Paths.getFrames(path);
+}
+
+function hasExperimentalFramePrefix(path:String, prefix:String):Bool {
+	var frames = getExperimentalPreviewFrames(path);
+	if (frames == null || frames.frames == null) return false;
+	for (frame in frames.frames)
+		if (frame != null && frame.name != null && StringTools.startsWith(frame.name, prefix)) return true;
+	return false;
+}
+
+function getExperimentalFallbackNoteAnim(path:String, part:Int):String {
+	var frames = getExperimentalPreviewFrames(path);
+	if (frames == null || frames.frames == null) return "";
+	var firstPrefix:String = "";
+	for (frame in frames.frames) {
+		if (frame == null || frame.name == null) continue;
+		var end:Int = frame.name.length;
+		while (end > 0) {
+			var code:Int = frame.name.charCodeAt(end - 1);
+			if (code < 48 || code > 57) break;
+			end--;
+		}
+		var prefix:String = frame.name.substr(0, end);
+		if (prefix == "") continue;
+		if (firstPrefix == "") firstPrefix = prefix;
+		var lowered:String = prefix.toLowerCase();
+		if (part == 1 && lowered.indexOf("hold") >= 0 && lowered.indexOf("end") < 0) return prefix;
+		if (part == 2 && lowered.indexOf("hold") >= 0 && lowered.indexOf("end") >= 0) return prefix;
+	}
+	return firstPrefix;
+}
+
+function getExperimentalSingDirectionName(direction:Int):String {
+	return switch (direction) {
+		case 0: "left";
+		case 1: "down";
+		case 3: "right";
+		default: "up";
+	};
+}
+
+function getExperimentalNoteAnim(strumLineID:Int, id:Int, part:Int, noteSkin:String):String {
 	var fallback:Array<String> = ["purple0", "blue0", "green0", "red0"];
 	var kc:Int = getExperimentalKeyCountIndex(strumLineID);
 	var lane:Int = getExperimentalLane(strumLineID, id);
-	if (multikeyNoteAnims[kc] != null && multikeyNoteAnims[kc][lane] != null && multikeyNoteAnims[kc][lane][part] != null)
-		return multikeyNoteAnims[kc][lane][part];
-	return fallback[lane % fallback.length];
+	var configured:String = multikeyNoteAnims[kc] != null && multikeyNoteAnims[kc][lane] != null
+		? multikeyNoteAnims[kc][lane][part]
+		: null;
+	if (configured != null && hasExperimentalFramePrefix(noteSkin, configured)) return configured;
+
+	var direction = getExperimentalSingDirectionName(getExperimentalSingDirection(strumLineID, id));
+	var directional:Array<String> = [direction + "0", direction + " hold0", direction + " hold end0"];
+	if (hasExperimentalFramePrefix(noteSkin, directional[part])) return directional[part];
+
+	var legacyDirections:Array<String> = ["purple", "blue", "green", "red"];
+	var legacyDirection = legacyDirections[lane % 4];
+	var legacy:Array<String> = [legacyDirection + "0", legacyDirection + " hold piece", legacyDirection + " hold end"];
+	if (hasExperimentalFramePrefix(noteSkin, legacy[part])) return legacy[part];
+	
+	
+	
+	if (hasExperimentalFramePrefix(noteSkin, fallback[lane % fallback.length]))
+		return fallback[lane % fallback.length];
+	return getExperimentalFallbackNoteAnim(noteSkin, part);
+}
+
+function getExperimentalStrumAnims(framesPath:String, kc:Int, lane:Int):Array<String> {
+	var configured = multikeyStrumAnims[kc][lane];
+	var singDirection = multikeySingDirs[kc] != null && multikeySingDirs[kc][lane] != null
+		? multikeySingDirs[kc][lane]
+		: lane % 4;
+	var direction = getExperimentalSingDirectionName(singDirection);
+	var fallback:Array<String> = [direction + " static", direction + " confirm", direction + " press"];
+	var resolved:Array<String> = [];
+	for (part in 0...configured.length) {
+		if (hasExperimentalFramePrefix(framesPath, configured[part]))
+			resolved.push(configured[part]);
+		else if (hasExperimentalFramePrefix(framesPath, fallback[part]))
+			resolved.push(fallback[part]);
+		else if (part == 0 && hasExperimentalFramePrefix(framesPath, "arrow" + direction.toUpperCase()))
+			resolved.push("arrow" + direction.toUpperCase());
+		else if (part == 0 && hasExperimentalFramePrefix(framesPath, direction))
+			resolved.push(direction);
+		else
+			resolved.push(fallback[part]);
+	}
+	return resolved;
 }
 
 function getExperimentalNoteScaleX(strumLineID:Int, strumScale:Float):Float {
@@ -1093,15 +1289,19 @@ function createStrumlines() {
 		if (strumLine.visible == false) continue;
 
 		for (dir in 0...keyCount) {
+			
+			
+			var receptorY:Float = startingPos.y + (Note.swagWidth * 0.5) - (Note.swagWidth * strumScale * 0.5);
 			var babyArrow = new FlxSprite(
 				startingPos.x + ((spacing * strumScale) * dir) + xOffset,
-				startingPos.y
+				receptorY
 			);
 
-			babyArrow.frames = Paths.getFrames("game/voiid/notes/default");
+			var previewSkinPath = getPreviewNoteSkinPath();
+			babyArrow.frames = getExperimentalPreviewFrames(previewSkinPath);
 			babyArrow.antialiasing = true;
 
-			var anims = multikeyStrumAnims[kc][dir];
+			var anims = getExperimentalStrumAnims(previewSkinPath, kc, dir);
 
 			babyArrow.animation.addByPrefix("static", anims[0]);
 			babyArrow.animation.addByPrefix("confirm", anims[1], 24, false);
@@ -1361,6 +1561,7 @@ function createExperimentalCharacters() {
 			stage.applyCharStuff(char, charPosName, k);
 			char.globalOffset.x -= (char.frameWidth * char.scale.x) / 2;
 			char.globalOffset.y -= (char.frameHeight * char.scale.y);
+
 			char.danceOnBeat = false;
 			playExperimentalCharDance(char);
 			char.cameras = [camGame];
@@ -1404,7 +1605,7 @@ function buildExperimentalPreviewSkinChanges() {
 		return a.order - b.order;
 	});
 
-	// Preserve the old array-order precedence even if chart events are unsorted.
+	
 	experimentalPreviewSkinChanges = [];
 	var bestOrder:Int = -1;
 	for (change in sortedChanges) {
@@ -1418,26 +1619,17 @@ function getExperimentalNoteSkinForTime(time:Float, noteType:String = "none"):St
 	var noteTypeData = getExperimentalNoteTypeData(noteType);
 	if (noteTypeData != null && noteTypeData.skin != null)
 		return "game/voiid/notes/" + noteTypeData.skin;
-
-	var noteSkinPrefix = "voiid/";
-	var low:Int = 0;
-	var high:Int = experimentalPreviewSkinChanges.length;
-	while (low < high) {
-		var middle:Int = (low + high) >> 1;
-		if (experimentalPreviewSkinChanges[middle].time <= time)
-			low = middle + 1;
-		else
-			high = middle;
-	}
-	if (low > 0) noteSkinPrefix = experimentalPreviewSkinChanges[low - 1].prefix;
-	return "game/" + noteSkinPrefix + "notes/default";
+	return getPreviewNoteSkinPath();
 }
 
-function makeExperimentalNoteData(strumLineID:Int, noteData:Dynamic) {
+function makeExperimentalNoteData(strumLineID:Int, noteData:Dynamic, playFieldID:Int = 0, isPlayfieldClone:Bool = false) {
 	var id:Int = Std.int(Reflect.field(noteData, "id"));
 	var time:Float = Std.parseFloat(Std.string(Reflect.field(noteData, "time")));
 	var sustainMs:Float = Std.parseFloat(Std.string(Reflect.field(noteData, "sLen")));
 	if (Math.isNaN(sustainMs)) sustainMs = 0;
+	var noteScrollSpeed:Dynamic = Reflect.field(noteData, "scrollSpeed");
+	if (noteScrollSpeed == null) noteScrollSpeed = Reflect.field(noteData, "scrollspeed");
+	var parsedNoteScrollSpeed:Float = noteScrollSpeed == null ? 0 : Std.parseFloat(Std.string(noteScrollSpeed));
 	var noteType:String = getExperimentalNoteTypeName(noteData);
 	var noteTypeData = getExperimentalNoteTypeData(noteType);
 	var singDir:Int = getExperimentalSingDirection(strumLineID, id);
@@ -1452,7 +1644,11 @@ function makeExperimentalNoteData(strumLineID:Int, noteData:Dynamic) {
 		sustainBodyFrameHeight: 1.0,
 		sustainBodyBaseScaleX: 1.0,
 		strumLineID: strumLineID,
+		playFieldID: playFieldID,
+		isPlayfieldClone: isPlayfieldClone,
 		time: time,
+		scrollSpeed: parsedNoteScrollSpeed,
+		hasScrollSpeed: noteScrollSpeed != null && !Math.isNaN(parsedNoteScrollSpeed),
 		id: id,
 		lane: getExperimentalLane(strumLineID, id),
 		noteType: noteType,
@@ -1490,7 +1686,7 @@ function createExperimentalNoteVisual(data:Dynamic) {
 	sprite.frames = Paths.getFrames(noteSkin);
 	sprite.antialiasing = true;
 
-	sprite.animation.addByPrefix("scroll", getExperimentalNoteAnim(strumLineID, id, 0));
+	sprite.animation.addByPrefix("scroll", getExperimentalNoteAnim(strumLineID, id, 0, noteSkin));
 	sprite.animation.play("scroll");
 
 	var strumLine = PlayState.SONG.strumLines[strumLineID];
@@ -1514,7 +1710,7 @@ function createExperimentalNoteVisual(data:Dynamic) {
 		sustainBody = new FlxSprite();
 		sustainBody.frames = Paths.getFrames(noteSkin);
 		sustainBody.antialiasing = true;
-		sustainBody.animation.addByPrefix("hold", getExperimentalNoteAnim(strumLineID, id, 1));
+		sustainBody.animation.addByPrefix("hold", getExperimentalNoteAnim(strumLineID, id, 1, noteSkin));
 		sustainBody.animation.play("hold");
 		sustainBody.scale.set(sustainScaleX, 1);
 		sustainBody.updateHitbox();
@@ -1528,7 +1724,7 @@ function createExperimentalNoteVisual(data:Dynamic) {
 		sustainEnd = new FlxSprite();
 		sustainEnd.frames = Paths.getFrames(noteSkin);
 		sustainEnd.antialiasing = true;
-		sustainEnd.animation.addByPrefix("holdend", getExperimentalNoteAnim(strumLineID, id, 2));
+		sustainEnd.animation.addByPrefix("holdend", getExperimentalNoteAnim(strumLineID, id, 2, noteSkin));
 		sustainEnd.animation.play("holdend");
 		sustainEnd.scale.set(sustainScaleX, sustainScaleX);
 		sustainEnd.updateHitbox();
@@ -1561,10 +1757,16 @@ function createExperimentalNotes() {
 	for (strumLineID => strumLine in PlayState.SONG.strumLines) {
 		if (strumLine == null || strumLine.notes == null) continue;
 		for (note in strumLine.notes) {
-			var data = makeExperimentalNoteData(strumLineID, note);
-			experimentalPreviewNotes.push(data);
-			if (data.sLen > EXPERIMENTAL_PREVIEW_LONG_SUSTAIN_THRESHOLD)
-				experimentalPreviewLongSustains.push(data);
+			var fieldCount:Int = 1;
+			var table = resolveExperimentalModTable();
+			if (table != null && Reflect.field(table, "playFieldCount") != null)
+				fieldCount = Std.int(Reflect.field(table, "playFieldCount"));
+			for (field in 0...fieldCount) {
+				var data = makeExperimentalNoteData(strumLineID, note, field, field > 0);
+				experimentalPreviewNotes.push(data);
+				if (data.sLen > EXPERIMENTAL_PREVIEW_LONG_SUSTAIN_THRESHOLD)
+					experimentalPreviewLongSustains.push(data);
+			}
 		}
 	}
 	experimentalPreviewNotes.sort(function(a, b) {
@@ -1583,6 +1785,7 @@ function createExperimentalGameplayPreview() {
 	clearExperimentalGameplayPreview();
 	createExperimentalCharacters();
 	createExperimentalNotes();
+	var previewTable = resolveExperimentalModTable();
 	if (legacyNoteModchart) {
 		var rt = ensureLegacyEditorRuntime();
 		if (rt != null)
@@ -1725,7 +1928,7 @@ function playExperimentalStrumAnim(strum:Dynamic, anim:String, force:Bool = true
 }
 
 function pulseExperimentalSustainConfirm(noteData:Dynamic) {
-	if (noteData == null || noteData.sLen <= 0 || !noteData.wasHit || Conductor.songPosition < noteData.time || Conductor.songPosition > noteData.endTime) return;
+	if (noteData == null || noteData.isPlayfieldClone || noteData.sLen <= 0 || !noteData.wasHit || Conductor.songPosition < noteData.time || Conductor.songPosition > noteData.endTime) return;
 	var interval:Float = Conductor.stepCrochet > 0 ? Conductor.stepCrochet : 125;
 	if (noteData.nextSustainConfirmTime == null || noteData.nextSustainConfirmTime < noteData.time)
 		noteData.nextSustainConfirmTime = noteData.time + interval;
@@ -1736,7 +1939,7 @@ function pulseExperimentalSustainConfirm(noteData:Dynamic) {
 }
 
 function triggerExperimentalNoteHit(noteData:Dynamic) {
-	if (noteData == null) return;
+	if (noteData == null || noteData.isPlayfieldClone) return;
 	if (experimentalPreviewCharGroups[noteData.strumLineID] == null) return;
 	noteData.wasHit = true;
 	noteData.nextSustainConfirmTime = noteData.time + (Conductor.stepCrochet > 0 ? Conductor.stepCrochet : 125);
@@ -1797,7 +2000,9 @@ function updateExperimentalCharacterHits() {
 	}
 
 	while (experimentalPreviewNextNoteIndex < experimentalPreviewNotes.length && experimentalPreviewNotes[experimentalPreviewNextNoteIndex].time <= Conductor.songPosition) {
-		triggerExperimentalNoteHit(experimentalPreviewNotes[experimentalPreviewNextNoteIndex]);
+		var hitNote = experimentalPreviewNotes[experimentalPreviewNextNoteIndex];
+		if (hitNote.isPlayfieldClone) hitNote.wasHit = true;
+		else triggerExperimentalNoteHit(hitNote);
 		experimentalPreviewNextNoteIndex++;
 	}
 
@@ -1811,8 +2016,8 @@ function updateExperimentalCharacterHits() {
 		}
 	}
 
-	// Ignore tiny backwards corrections from the audio clock. Treating them as a
-	// seek would repeatedly rebuild the visible preview window.
+	
+	
 	if (Conductor.songPosition > experimentalPreviewLastSongPosition)
 		experimentalPreviewLastSongPosition = Conductor.songPosition;
 }
@@ -1830,8 +2035,12 @@ function hideExperimentalPreviewNote(data:Dynamic) {
 }
 
 function forceExperimentalModifierValues(shader:Dynamic, table:Dynamic, strumLineID:Int, lane:Int) {
-	if (shader == null || table == null || table.modTable == null || table.modTable[strumLineID] == null || table.modTable[strumLineID][lane] == null) return;
-	for (mod in table.modTable[strumLineID][lane]) {
+	forceExperimentalPlayfieldModifierValues(shader, table, 0, strumLineID, lane);
+}
+
+function forceExperimentalPlayfieldModifierValues(shader:Dynamic, table:Dynamic, playFieldID:Int, strumLineID:Int, lane:Int) {
+	if (shader == null || table == null || table.modTable == null || table.modTable[playFieldID] == null || table.modTable[playFieldID][strumLineID] == null || table.modTable[playFieldID][strumLineID][lane] == null) return;
+	for (mod in table.modTable[playFieldID][strumLineID][lane]) {
 		if (mod == null) continue;
 		try {
 			shader.hset(mod.shaderName, mod.value);
@@ -1847,16 +2056,16 @@ function forceExperimentalModifierValues(shader:Dynamic, table:Dynamic, strumLin
 	}
 }
 
-function applyExperimentalNoteModifierValues(shader:Dynamic, table:Dynamic, strumLineID:Int, lane:Int) {
+function applyExperimentalNoteModifierValues(shader:Dynamic, table:Dynamic, strumLineID:Int, lane:Int, playFieldID:Int = 0) {
 	if (shader == null || table == null) return;
 	var applyFunc = experimentalFrameContextActive ? experimentalFrameApplyValuesFunc : Reflect.field(table, "applyValuesToShader");
 	if (applyFunc != null) {
 		try {
-			Reflect.callMethod(table, applyFunc, [shader, strumLineID, lane]);
+			Reflect.callMethod(table, applyFunc, [shader, playFieldID, strumLineID, lane]);
 			return;
 		} catch(e:Dynamic) {}
 	}
-	forceExperimentalModifierValues(shader, table, strumLineID, lane);
+	forceExperimentalPlayfieldModifierValues(shader, table, playFieldID, strumLineID, lane);
 }
 
 function getExperimentalSubModValue(mod:Dynamic, name:String, fallback:Float = 0):Float {
@@ -1868,7 +2077,7 @@ function getExperimentalSubModValue(mod:Dynamic, name:String, fallback:Float = 0
 	return fallback;
 }
 
-function getExperimentalModifierTransform(strumLineID:Int, lane:Int, curPos:Float, result:Dynamic = null) {
+function getExperimentalModifierTransform(strumLineID:Int, lane:Int, curPos:Float, result:Dynamic = null, playFieldID:Int = 0) {
 	if (result == null) {
 		result = {x: 0.0, y: 0.0, angle: 0.0, scaleX: 1.0, scaleY: 1.0, alpha: 1.0};
 	} else {
@@ -1881,9 +2090,9 @@ function getExperimentalModifierTransform(strumLineID:Int, lane:Int, curPos:Floa
 	}
 
 	var table = getExperimentalModTable();
-	if (table == null || table.modTable == null || table.modTable[strumLineID] == null || table.modTable[strumLineID][lane] == null) return result;
+	if (table == null || table.modTable == null || table.modTable[playFieldID] == null || table.modTable[playFieldID][strumLineID] == null || table.modTable[playFieldID][strumLineID][lane] == null) return result;
 
-	for (mod in table.modTable[strumLineID][lane]) {
+	for (mod in table.modTable[playFieldID][strumLineID][lane]) {
 		if (mod == null || mod.value == null) continue;
 		var value:Float = mod.value;
 		var shaderFile = mod.shaderFile == null ? mod.name : mod.shaderFile;
@@ -1932,25 +2141,75 @@ function getExperimentalModifierTransform(strumLineID:Int, lane:Int, curPos:Floa
 	return result;
 }
 
+function getExperimentalTableFieldCount(table:Dynamic):Int {
+	if (table == null) return 0;
+	var count = Reflect.field(table, "playFieldCount");
+	return count == null ? 0 : Std.int(count);
+}
+
+function getExperimentalTableModifierCount(table:Dynamic):Int {
+	if (table == null) return 0;
+	var modifiers = Reflect.field(table, "modifiers");
+	return modifiers == null ? 0 : modifiers.length;
+}
+
+function isBetterExperimentalTable(candidate:Dynamic, current:Dynamic):Bool {
+	if (candidate == null) return false;
+	if (current == null) return true;
+	var candidateModifiers = getExperimentalTableModifierCount(candidate);
+	var currentModifiers = getExperimentalTableModifierCount(current);
+	if (candidateModifiers != currentModifiers) return candidateModifiers > currentModifiers;
+	return getExperimentalTableFieldCount(candidate) > getExperimentalTableFieldCount(current);
+}
+
 function resolveExperimentalModTable() {
 	try {
-		if (modTable != null) return modTable;
+		var modifierScript = itemScripts.get("modifier");
+		if (modifierScript != null) {
+			var table = modifierScript.call("getGPUPlayfieldModifierTable", []);
+			if (getExperimentalTableModifierCount(table) > 0) return table;
+		}
 	} catch(e:Dynamic) {}
+	var best:Dynamic = null;
+	try {
+		var pack = Reflect.field(this, "stateScripts");
+		if (pack != null) {
+			var table = Reflect.callMethod(pack, Reflect.field(pack, "get"), ["modTable"]);
+			if (isBetterExperimentalTable(table, best)) best = table;
+		}
+	} catch(e2:Dynamic) {}
+	try {
+		if (isBetterExperimentalTable(modTable, best)) best = modTable;
+	} catch(e3:Dynamic) {}
 	try {
 		var pack = Reflect.field(FlxG.state, "stateScripts");
 		if (pack != null) {
 			var table = Reflect.callMethod(pack, Reflect.field(pack, "get"), ["modTable"]);
-			if (table != null) return table;
+			if (isBetterExperimentalTable(table, best)) best = table;
 		}
-	} catch(e2:Dynamic) {}
+	} catch(e4:Dynamic) {}
+	if (best != null) return best;
 	return Reflect.field(this, "modTable");
 }
-
 function getExperimentalModTable() {
 	return experimentalFrameContextActive ? experimentalFrameModTable : resolveExperimentalModTable();
 }
 
 function resolveExperimentalModchartCamera() {
+	try {
+		var pack = Reflect.field(this, "stateScripts");
+		if (pack != null) {
+			var camera = Reflect.callMethod(pack, Reflect.field(pack, "get"), ["modchartCamera"]);
+			if (camera != null) return camera;
+		}
+	} catch(e2:Dynamic) {}
+	try {
+		var modifierScript = itemScripts.get("modifier");
+		if (modifierScript != null) {
+			var camera = modifierScript.call("getGPUPlayfieldModchartCamera", []);
+			if (camera != null) return camera;
+		}
+	} catch(e3:Dynamic) {}
 	try {
 		if (modchartCamera != null) return modchartCamera;
 	} catch(e:Dynamic) {}
@@ -1984,7 +2243,20 @@ function endExperimentalFrameContext() {
 	experimentalFrameApplyValuesFunc = null;
 }
 
-function getExperimentalPerspectiveShader(data:Dynamic, fieldName:String, strumLineID:Int, lane:Int) {
+function createExperimentalPlayfieldShader(table:Dynamic, playFieldID:Int, strumLineID:Int, lane:Int):Dynamic {
+	try {
+		var modifierScript = itemScripts.get("modifier");
+		if (modifierScript != null) {
+			return modifierScript.call("createGPUPlayfieldPreviewShader", [playFieldID, strumLineID, lane]);
+		}
+	} catch(e:Dynamic) {}
+	try {
+		var create = Reflect.field(table, "createPlayfieldShader");
+		if (create != null) return Reflect.callMethod(table, create, [playFieldID, strumLineID, lane]);
+	} catch(e2:Dynamic) {}
+	return null;
+}
+function getExperimentalPerspectiveShader(data:Dynamic, fieldName:String, strumLineID:Int, lane:Int, playFieldID:Int = 0) {
 	var table = getExperimentalModTable();
 	if (table == null) return null;
 
@@ -1994,10 +2266,7 @@ function getExperimentalPerspectiveShader(data:Dynamic, fieldName:String, strumL
 	if (shader != null) return shader;
 
 	try {
-		if (Reflect.field(table, "createShader") != null)
-			shader = Reflect.callMethod(table, Reflect.field(table, "createShader"), [strumLineID, lane]);
-		else if (Reflect.field(table, "getShader") != null)
-			shader = Reflect.callMethod(table, Reflect.field(table, "getShader"), [strumLineID, lane]);
+		shader = createExperimentalPlayfieldShader(table, playFieldID, strumLineID, lane);
 		Reflect.setField(data, fieldName, shader);
 		Reflect.setField(data, fieldName + "Table", table);
 	} catch(e:Dynamic) {
@@ -2008,11 +2277,8 @@ function getExperimentalPerspectiveShader(data:Dynamic, fieldName:String, strumL
 
 function updateExperimentalFrameUV(target:Dynamic, shader:Dynamic) {
 	if (target == null || shader == null || target.frame == null) return;
-	if (Reflect.field(target, "experimentalFrameUVFrame") == target.frame) return;
-	Reflect.setField(target, "experimentalFrameUVFrame", target.frame);
 	shader.frameUV = [target.frame.uv.x, target.frame.uv.y, target.frame.uv.width, target.frame.uv.height];
 }
-
 function setExperimentalNoteCurPos(shader:Dynamic, a:Float, b:Float, c:Float, d:Float) {
 	if (shader == null) return;
 	try {
@@ -2031,7 +2297,7 @@ function setExperimentalNoteCurPos(shader:Dynamic, a:Float, b:Float, c:Float, d:
 	} catch(e:Dynamic) {}
 }
 
-function applyExperimentalPerspectiveToSprite(target:Dynamic, shader:Dynamic, strum:Dynamic, strumLineID:Int, lane:Int, curPos:Float, nextCurPos:Float, isSustain:Bool) {
+function applyExperimentalPerspectiveToSprite(target:Dynamic, shader:Dynamic, strum:Dynamic, strumLineID:Int, lane:Int, curPos:Float, nextCurPos:Float, isSustain:Bool, playFieldID:Int = 0) {
 	try {
 		var table = getExperimentalModTable();
 		var camera = getExperimentalModchartCamera();
@@ -2044,6 +2310,7 @@ function applyExperimentalPerspectiveToSprite(target:Dynamic, shader:Dynamic, st
 		shader.curBeat = Conductor.curBeatFloat;
 		shader.downscroll = downscroll;
 		shader.isSustainNote = isSustain;
+		shader.isReceptor = false;
 
 		updateExperimentalFrameUV(target, shader);
 
@@ -2056,23 +2323,28 @@ function applyExperimentalPerspectiveToSprite(target:Dynamic, shader:Dynamic, st
 		shader.strumLineID = strumLineID;
 		setExperimentalNoteCurPos(shader, curPos, curPos, nextCurPos, nextCurPos);
 		shader.scrollSpeed = experimentalFrameScrollSpeed;
-		applyExperimentalNoteModifierValues(shader, table, strumLineID, lane);
+		applyExperimentalNoteModifierValues(shader, table, strumLineID, lane, playFieldID);
 	} catch(e:Dynamic) {
 	}
 }
 
-function applyExperimentalPerspectiveStrum(strum:Dynamic, strumLineID:Int, lane:Int) {
+function applyExperimentalPerspectiveStrum(strum:Dynamic, strumLineID:Int, lane:Int, playFieldID:Int = 0) {
 	try {
 		var table = getExperimentalModTable();
 		var camera = getExperimentalModchartCamera();
 		if (strum == null || table == null || camera == null) return;
 
-		if (strum.shader == null || Reflect.field(strum, "experimentalShaderTable") != table) {
-			if (Reflect.field(table, "createShader") != null)
-				strum.shader = Reflect.callMethod(table, Reflect.field(table, "createShader"), [strumLineID, lane]);
-			else if (Reflect.field(table, "getShader") != null)
-				strum.shader = Reflect.callMethod(table, Reflect.field(table, "getShader"), [strumLineID, lane]);
-			Reflect.setField(strum, "experimentalShaderTable", table);
+		if (experimentalStrumShaderCache[playFieldID] == null) experimentalStrumShaderCache[playFieldID] = [];
+		if (experimentalStrumShaderCache[playFieldID][strumLineID] == null) experimentalStrumShaderCache[playFieldID][strumLineID] = [];
+		var shaderCache = experimentalStrumShaderCache[playFieldID][strumLineID][lane];
+		if (shaderCache == null || shaderCache.table != table || shaderCache.field != playFieldID) {
+			strum.shader = createExperimentalPlayfieldShader(table, playFieldID, strumLineID, lane);
+			if (shaderCache == null) {
+				shaderCache = {};
+				experimentalStrumShaderCache[playFieldID][strumLineID][lane] = shaderCache;
+			}
+			shaderCache.table = table;
+			shaderCache.field = playFieldID;
 		}
 		if (strum.shader == null) return;
 
@@ -2082,6 +2354,7 @@ function applyExperimentalPerspectiveStrum(strum:Dynamic, strumLineID:Int, lane:
 		strum.shader.curBeat = Conductor.curBeatFloat;
 		strum.shader.downscroll = downscroll;
 		strum.shader.isSustainNote = false;
+		strum.shader.isReceptor = true;
 
 		updateExperimentalFrameUV(strum, strum.shader);
 
@@ -2094,9 +2367,295 @@ function applyExperimentalPerspectiveStrum(strum:Dynamic, strumLineID:Int, lane:
 		strum.shader.strumLineID = strumLineID;
 		setExperimentalNoteCurPos(strum.shader, 0.0, 0.0, 0.0, 0.0);
 		strum.shader.scrollSpeed = 0.0;
-		forceExperimentalModifierValues(strum.shader, table, strumLineID, lane);
+		forceExperimentalPlayfieldModifierValues(strum.shader, table, playFieldID, strumLineID, lane);
+		if (strumLineID == 0 && lane == 0 && playFieldID < 2 && (experimentalStrumXTraceFields[playFieldID] != true)) {
+			experimentalStrumXTraceFields[playFieldID] = true;
+			var xMods:Array<String> = [];
+			if (table.modTable != null && table.modTable[playFieldID] != null && table.modTable[playFieldID][strumLineID] != null && table.modTable[playFieldID][strumLineID][lane] != null) {
+				for (mod in table.modTable[playFieldID][strumLineID][lane]) {
+					if (mod != null && mod.shaderFile == "x") xMods.push(mod.name + "=" + mod.value);
+				}
+			}
+			var uniformValue:Dynamic = null;
+			if (xMods.length > 0) {
+				var uniform = Reflect.field(strum.shader.data, xMods[0].split("=")[0] + "_value");
+				if (uniform != null) uniformValue = Reflect.field(uniform, "value");
+			}
+		}
 	} catch(e:Dynamic) {
+		if (!experimentalStrumErrorTraced) {
+			experimentalStrumErrorTraced = true;
+		}
 	}
+}
+
+function getExperimentalPlayfieldStrum(field:Int, lineID:Int, lane:Int, source:Dynamic):Dynamic {
+	if (experimentalPlayfieldStrums[field] == null) experimentalPlayfieldStrums[field] = [];
+	if (experimentalPlayfieldStrums[field][lineID] == null) experimentalPlayfieldStrums[field][lineID] = [];
+	var copy = experimentalPlayfieldStrums[field][lineID][lane];
+	if (copy == null) {
+		copy = source.clone();
+		copy.shader = null;
+		copy.cameras = [camHUD];
+		experimentalPlayfieldStrums[field][lineID][lane] = copy;
+		add(copy);
+	}
+	
+	
+	var rowOffset:Float = 0;
+	copy.setPosition(source.x, source.y + rowOffset);
+	copy.alpha = source.alpha;
+	copy.visible = source.visible;
+	copy.flipX = source.flipX;
+	copy.flipY = source.flipY;
+	copy.angle = source.angle;
+	copy.scale.set(source.scale.x, source.scale.y);
+	copy.updateHitbox();
+	var animName = source.animation.curAnim == null ? "static" : source.animation.curAnim.name;
+	if (copy.animation.curAnim == null || copy.animation.curAnim.name != animName)
+		copy.animation.play(animName);
+	if (source.frame != null) copy.frame = source.frame;
+	return copy;
+}
+
+function syncEditorPlayfieldStrums(sourceXml:Xml) {
+	if (stagePreviewMode) return;
+	var table = resolveExperimentalModTable();
+	var fieldCount:Int = table == null || Reflect.field(table, "playFieldCount") == null ? 1 : Std.int(Reflect.field(table, "playFieldCount"));
+	
+	
+	if (sourceXml != null && sourceXml.exists("playfieldCount")) {
+		var xmlFieldCount = Std.parseInt(sourceXml.get("playfieldCount"));
+		if (xmlFieldCount != null && xmlFieldCount > fieldCount)
+			fieldCount = xmlFieldCount;
+	}
+	if (fieldCount < 1) fieldCount = 1;
+	for (lineID in 0...strumLines.length) {
+		var line = strumLines[lineID];
+		if (line == null) continue;
+		for (lane in 0...line.length) {
+			var source = line[lane];
+			if (source == null) continue;
+			for (field in 1...fieldCount)
+				getExperimentalPlayfieldStrum(field, lineID, lane, source);
+		}
+	}
+	for (field in fieldCount...experimentalPlayfieldStrums.length) {
+		if (experimentalPlayfieldStrums[field] == null) continue;
+		for (line in experimentalPlayfieldStrums[field]) {
+			if (line == null) continue;
+			for (copy in line) if (copy != null) copy.visible = false;
+		}
+	}
+}
+
+function clearExperimentalPlayfieldPaths() {
+	for (field in experimentalPlayfieldPaths) {
+		if (field == null) continue;
+		for (line in field) {
+			if (line == null) continue;
+			for (lane in line) {
+				if (lane == null) continue;
+				for (entry in lane) {
+					if (entry == null || entry.sprite == null) continue;
+					remove(entry.sprite, true);
+					entry.sprite.destroy();
+				}
+			}
+		}
+	}
+	experimentalPlayfieldPaths = [];
+}
+
+function applyExperimentalPathModifierValues(shader:Dynamic, table:Dynamic, playFieldID:Int, strumLineID:Int, lane:Int, entry:Dynamic) {
+	if (shader == null || table == null || table.modTable == null || table.modTable[playFieldID] == null || table.modTable[playFieldID][strumLineID] == null || table.modTable[playFieldID][strumLineID][lane] == null) return;
+	var modifiers = table.modTable[playFieldID][strumLineID][lane];
+	if (entry.lastModifierValues == null || entry.lastModifierTable != table) {
+		entry.lastModifierValues = [];
+		entry.lastModifierTable = table;
+	}
+	var cacheIndex:Int = 0;
+	for (mod in modifiers) {
+		if (mod == null) continue;
+		if (entry.lastModifierValues[cacheIndex] != mod.value) {
+			shader.hset(mod.shaderName, mod.value);
+			entry.lastModifierValues[cacheIndex] = mod.value;
+		}
+		cacheIndex++;
+		if (mod.subMods == null) continue;
+		for (sub in mod.subMods) {
+			if (sub == null) continue;
+			if (entry.lastModifierValues[cacheIndex] != sub.value) {
+				shader.hset(sub.shaderName, sub.value);
+				entry.lastModifierValues[cacheIndex] = sub.value;
+			}
+			cacheIndex++;
+		}
+	}
+}
+function getExperimentalPathChunkCount(table:Dynamic, playFieldID:Int, strumLineID:Int, lane:Int, totalSteps:Int):Int {
+	if (table == null || table.modTable == null || table.modTable[playFieldID] == null || table.modTable[playFieldID][strumLineID] == null || table.modTable[playFieldID][strumLineID][lane] == null) return 1;
+	for (mod in table.modTable[playFieldID][strumLineID][lane]) {
+		if (mod == null) continue;
+		var shaderFile:String = mod.shaderFile == null ? Std.string(mod.name).toLowerCase() : Std.string(mod.shaderFile).toLowerCase();
+		if (shaderFile == "x" || shaderFile == "y" || shaderFile == "z" || shaderFile == "alpha" || shaderFile == "notealpha" || shaderFile == "receptoralpha") continue;
+		return Std.int(Math.min(totalSteps, 12));
+	}
+	return 1;
+}
+
+function updateEditorExtraPlayfieldPaths(table:Dynamic, fieldCount:Int, speed:Float) {
+	if (table == null || speed <= 0 || stagePreviewMode) return;
+	var camera = getExperimentalModchartCamera();
+	if (camera == null) return;
+	var crochet:Float = Conductor.stepCrochet;
+	if (crochet <= 0) return;
+	var pathRangePx:Float = FlxG.height + 640;
+	var pixelPerStep:Float = crochet * 0.45 * speed;
+	var totalSteps:Int = Std.int(Math.ceil(pathRangePx / pixelPerStep));
+	for (field in 1...fieldCount) {
+		if (experimentalPlayfieldPaths[field] == null) experimentalPlayfieldPaths[field] = [];
+		for (strumLineID => line in strumLines) {
+			if (line == null) continue;
+			if (experimentalPlayfieldPaths[field][strumLineID] == null) experimentalPlayfieldPaths[field][strumLineID] = [];
+			for (lane => strum in line) {
+				if (strum == null) continue;
+				if (experimentalPlayfieldPaths[field][strumLineID][lane] == null) experimentalPlayfieldPaths[field][strumLineID][lane] = [];
+				var paths = experimentalPlayfieldPaths[field][strumLineID][lane];
+				var segmentCount:Int = getExperimentalPathChunkCount(table, field, strumLineID, lane, totalSteps);
+				var stepsPerSegment:Int = Std.int(Math.ceil(totalSteps / segmentCount));
+				var segmentHeight:Int = Std.int(Math.ceil(stepsPerSegment * pixelPerStep));
+				for (segment in 0...segmentCount) {
+					var entry = paths[segment];
+					var pathSprite = entry == null ? null : entry.sprite;
+					if (pathSprite == null) {
+						pathSprite = new FlxSprite();
+						pathSprite.makeGraphic(1, 1, FlxColor.WHITE);
+						pathSprite.cameras = [camHUD];
+						pathSprite.forceIsOnScreen = true;
+						entry = {sprite: pathSprite, shaderTable: null, shaderField: -1, shaderAttempted: false, segmentHeight: -1, pathX: null, pathY: null, camScrollX: null, camScrollY: null, camZoom: null, frameUV: null, lastModifierValues: [], lastModifierTable: null};
+						paths[segment] = entry;
+						insert(0, pathSprite);
+					}
+					var sizeChanged:Bool = entry.segmentHeight != segmentHeight;
+					if (sizeChanged) {
+						pathSprite.setGraphicSize(10, segmentHeight);
+						pathSprite.updateHitbox();
+						entry.segmentHeight = segmentHeight;
+					}
+					var pathX:Float = strum.x + 50;
+					var pathY:Float = 56 + strum.y + segment * stepsPerSegment * pixelPerStep;
+					var screenPositionChanged:Bool = sizeChanged || entry.pathX != pathX || entry.pathY != pathY || entry.camScrollX != camHUD.scroll.x || entry.camScrollY != camHUD.scroll.y || entry.camZoom != camHUD.zoom;
+					if (entry.pathX != pathX || entry.pathY != pathY) {
+						pathSprite.setPosition(pathX, pathY);
+						entry.pathX = pathX;
+						entry.pathY = pathY;
+					}
+					pathSprite.visible = strum.visible && pathY >= -640 && pathY <= FlxG.height + 640;
+					if (!pathSprite.visible) continue;
+					var shaderChanged:Bool = !entry.shaderAttempted || entry.shaderTable != table || entry.shaderField != field;
+					if (shaderChanged) {
+						pathSprite.shader = createExperimentalPlayfieldShader(table, field, strumLineID, lane);
+						entry.shaderTable = table;
+						entry.shaderField = field;
+						entry.shaderAttempted = true;
+						entry.lastModifierValues = [];
+						entry.lastModifierTable = table;
+					}
+					screenPositionChanged = screenPositionChanged || shaderChanged;
+					var shader = pathSprite.shader;
+					if (shader == null) continue;
+					shader.viewMatrix = camera.viewMatrix;
+					shader.perspectiveMatrix = camera.perspectiveMatrix;
+					shader.songPosition = Conductor.songPosition;
+					shader.curBeat = Conductor.curBeatFloat;
+					shader.downscroll = downscroll;
+					shader.isSustainNote = true;
+					shader.isReceptor = false;
+					if (entry.frameUV == null && pathSprite.frame != null)
+						entry.frameUV = [pathSprite.frame.uv.x, pathSprite.frame.uv.y, pathSprite.frame.uv.width, pathSprite.frame.uv.height];
+					if (entry.frameUV != null) shader.frameUV = entry.frameUV;
+					if (screenPositionChanged) {
+						if (experimentalPreviewScreenPoint == null) experimentalPreviewScreenPoint = FlxPoint.get();
+						pathSprite.getScreenPosition(experimentalPreviewScreenPoint, camHUD);
+						shader.screenX = pathSprite.origin.x + experimentalPreviewScreenPoint.x - pathSprite.offset.x;
+						shader.screenY = pathSprite.origin.y + experimentalPreviewScreenPoint.y - pathSprite.offset.y;
+						entry.camScrollX = camHUD.scroll.x;
+						entry.camScrollY = camHUD.scroll.y;
+						entry.camZoom = camHUD.zoom;
+					}
+					shader.strumID = lane;
+					shader.strumLineID = strumLineID;
+					var curTime:Float = segment * stepsPerSegment * crochet;
+					var endStep:Int = Std.int(Math.min(totalSteps, (segment + 1) * stepsPerSegment));
+					var nextTime:Float = -(endStep * crochet);
+					var time:Float = -curTime;
+					shader.data.noteCurPos.value = downscroll ? [nextTime, nextTime, time, time] : [time, time, nextTime, nextTime];
+					shader.scrollSpeed = speed;
+					applyExperimentalPathModifierValues(shader, table, field, strumLineID, lane, entry);
+				}
+				for (segment in segmentCount...paths.length) {
+					var oldEntry = paths[segment];
+					if (oldEntry != null && oldEntry.sprite != null) oldEntry.sprite.visible = false;
+				}
+			}
+		}
+	}
+	for (field in fieldCount...experimentalPlayfieldPaths.length) {
+		if (experimentalPlayfieldPaths[field] == null) continue;
+		for (line in experimentalPlayfieldPaths[field]) {
+			if (line == null) continue;
+			for (lane in line) {
+				if (lane == null) continue;
+				for (entry in lane) if (entry != null && entry.sprite != null) entry.sprite.visible = false;
+			}
+		}
+	}
+}
+function updateEditorExtraPlayfieldStrums() {
+	if (legacyNoteModchart) return;
+	var table = resolveExperimentalModTable();
+	if (table == null) return;
+	var fieldCount:Int = getExperimentalTableFieldCount(table);
+	
+	if (xml != null && xml.exists("playfieldCount")) {
+		var xmlFieldCount = Std.parseInt(xml.get("playfieldCount"));
+		if (xmlFieldCount != null && xmlFieldCount > fieldCount)
+			fieldCount = xmlFieldCount;
+	}
+	if (fieldCount < 1) fieldCount = 1;
+	var camera = resolveExperimentalModchartCamera();
+	if (camera != null && Reflect.field(camera, "updateViewMatrix") != null) {
+		try {
+			Reflect.callMethod(camera, Reflect.field(camera, "updateViewMatrix"), []);
+		} catch(e:Dynamic) {}
+	}
+	beginExperimentalFrameContext(PlayState.SONG.scrollSpeed == null ? 1 : PlayState.SONG.scrollSpeed);
+	for (strumLineID => line in strumLines) {
+		if (line == null) continue;
+		for (lane => source in line) {
+			if (source == null) continue;
+			for (field in 1...fieldCount) {
+				var copy = getExperimentalPlayfieldStrum(field, strumLineID, lane, source);
+				applyExperimentalPerspectiveStrum(copy, strumLineID, lane, field);
+			}
+		}
+	}
+	var speed:Float = PlayState.SONG.scrollSpeed == null ? 1 : PlayState.SONG.scrollSpeed;
+	updateEditorExtraPlayfieldPaths(table, fieldCount, speed);
+	for (field in fieldCount...experimentalPlayfieldStrums.length) {
+		if (experimentalPlayfieldStrums[field] == null) continue;
+		for (line in experimentalPlayfieldStrums[field]) {
+			if (line == null) continue;
+			for (copy in line) if (copy != null) copy.visible = false;
+		}
+	}
+	endExperimentalFrameContext();
+}
+function getEditorStrumCount():Int {
+	var count:Int = 0;
+	for (line in strumLines) if (line != null) count += line.length;
+	return count;
 }
 
 function updateExperimentalGameplayPreview() {
@@ -2125,9 +2684,7 @@ function updateExperimentalGameplayPreview() {
 				applyExperimentalPerspectiveStrum(strum, strumLineID, lane);
 		}
 	}
-
 	var visualsLeft:Int = EXPERIMENTAL_PREVIEW_VISUALS_PER_FRAME;
-	var pxPerMs:Float = 0.45 * speed;
 	var scrollDir:Int = downscroll ? -1 : 1;
 	for (data in experimentalPreviewWindowNotes) {
 		if (data == null) continue;
@@ -2156,6 +2713,12 @@ function updateExperimentalGameplayPreview() {
 		}
 
 		var diff:Float = data.time - Conductor.songPosition;
+		var lineData = PlayState.SONG.strumLines[data.strumLineID];
+		var lineSpeed:Float = data.hasScrollSpeed
+			? data.scrollSpeed
+			: (lineData != null && lineData.scrollSpeed != null ? lineData.scrollSpeed : speed);
+		lineSpeed = CoolUtil.quantize(lineSpeed, 100);
+		var pxPerMs:Float = 0.45 * lineSpeed;
 		var endDiff:Float = diff + data.sLen;
 		if (endDiff < -EXPERIMENTAL_PREVIEW_PAST_WINDOW || diff > EXPERIMENTAL_PREVIEW_FUTURE_WINDOW) {
 			hideExperimentalPreviewNote(data);
@@ -2176,9 +2739,10 @@ function updateExperimentalGameplayPreview() {
 		}
 
 		var noteCurPosForMods:Float = Conductor.songPosition - data.time;
-		var noteTransform = getExperimentalModifierTransform(data.strumLineID, lane, noteCurPosForMods, data.modifierTransform);
+		var fieldStrumY:Float = strum.y;
+		var noteTransform = getExperimentalModifierTransform(data.strumLineID, lane, noteCurPosForMods, data.modifierTransform, data.playFieldID);
 		data.sprite.x = strum.x + ((strum.width - data.sprite.width) / 2);
-		data.sprite.y = strum.y + (diff * pxPerMs * scrollDir);
+		data.sprite.y = fieldStrumY + (diff * pxPerMs * scrollDir);
 		data.sprite.x += offsetX + noteTransform.x;
 		data.sprite.y += offsetY - noteTransform.y;
 		data.sprite.angle = noteTransform.angle;
@@ -2187,8 +2751,8 @@ function updateExperimentalGameplayPreview() {
 		data.sprite.scale.y = data.baseScaleY * Math.abs(noteTransform.scaleY);
 		data.sprite.visible = !data.wasHit && diff > 0 && diff < EXPERIMENTAL_PREVIEW_FUTURE_WINDOW;
 		if (data.sprite.visible) {
-			var noteShader = getExperimentalPerspectiveShader(data, "shader", data.strumLineID, lane);
-			applyExperimentalPerspectiveToSprite(data.sprite, noteShader, strum, data.strumLineID, lane, noteCurPosForMods, noteCurPosForMods, false);
+			var noteShader = getExperimentalPerspectiveShader(data, "shader", data.strumLineID, lane, data.playFieldID);
+			applyExperimentalPerspectiveToSprite(data.sprite, noteShader, strum, data.strumLineID, lane, noteCurPosForMods, noteCurPosForMods, false, data.playFieldID);
 		}
 
 		if (data.sLen > 0) {
@@ -2214,15 +2778,15 @@ function updateExperimentalGameplayPreview() {
 			if (data.sustainBody != null) {
 				var sustainYOffset:Float = data.sustainYOffset;
 				var tapHalfH:Float = data.sprite.height * 0.5;
-				var headY:Float = strum.y + (diff * pxPerMs * scrollDir);
-				var tailY:Float = strum.y + (endDiff * pxPerMs * scrollDir);
-				var strumBodyY:Float = strum.y + tapHalfH + sustainYOffset;
+				var headY:Float = fieldStrumY + (diff * pxPerMs * scrollDir);
+				var tailY:Float = fieldStrumY + (endDiff * pxPerMs * scrollDir);
+				var strumBodyY:Float = fieldStrumY + tapHalfH + sustainYOffset;
 				var bodyAnchorTop:Float = Math.min(headY, tailY) + tapHalfH + sustainYOffset;
 				var bodyAnchorBottom:Float = Math.max(headY, tailY) + tapHalfH + sustainYOffset;
 				var bodyHeightPx:Float = 0.0;
 				var bodyY:Float = 0.0;
 				var bodyCurPosForMods:Float = data.wasHit ? 0 : (diff > 0 ? diff * pxPerMs : 0);
-				var bodyTransform = getExperimentalModifierTransform(data.strumLineID, lane, bodyCurPosForMods, data.bodyModifierTransform);
+				var bodyTransform = getExperimentalModifierTransform(data.strumLineID, lane, bodyCurPosForMods, data.bodyModifierTransform, data.playFieldID);
 				var frameH:Float = data.sustainBodyFrameHeight;
 
 				data.sustainBody.x = strum.x + ((strum.width - data.sustainBody.width) / 2) + offsetX + bodyTransform.x;
@@ -2246,14 +2810,14 @@ function updateExperimentalGameplayPreview() {
 				data.sustainBody.visible = sustainVisible && bodyHeightPx > 2;
 
 				if (data.sustainBody.visible) {
-					var sustainBodyShader = getExperimentalPerspectiveShader(data, "sustainBodyShader", data.strumLineID, lane);
+					var sustainBodyShader = getExperimentalPerspectiveShader(data, "sustainBodyShader", data.strumLineID, lane, data.playFieldID);
 					var bodyCurPos:Float = Conductor.songPosition - data.time;
 					var bodyNextCurPos:Float = Conductor.songPosition - data.endTime;
 					if (bodyCurPos > 0) bodyCurPos = 0;
 					if (downscroll)
-						applyExperimentalPerspectiveToSprite(data.sustainBody, sustainBodyShader, strum, data.strumLineID, lane, bodyNextCurPos, bodyCurPos, true);
+						applyExperimentalPerspectiveToSprite(data.sustainBody, sustainBodyShader, strum, data.strumLineID, lane, bodyNextCurPos, bodyCurPos, true, data.playFieldID);
 					else
-						applyExperimentalPerspectiveToSprite(data.sustainBody, sustainBodyShader, strum, data.strumLineID, lane, bodyCurPos, bodyNextCurPos, true);
+						applyExperimentalPerspectiveToSprite(data.sustainBody, sustainBodyShader, strum, data.strumLineID, lane, bodyCurPos, bodyNextCurPos, true, data.playFieldID);
 				}
 			}
 
@@ -2261,17 +2825,17 @@ function updateExperimentalGameplayPreview() {
 				var sustainYOffset:Float = data.sustainYOffset;
 				var tapHalfH:Float = data.sprite.height * 0.5;
 				var tailVisible:Bool = sustainVisible && endDiff > 0 && endDiff <= EXPERIMENTAL_PREVIEW_FUTURE_WINDOW;
-				var tailTransform = getExperimentalModifierTransform(data.strumLineID, lane, Conductor.songPosition - data.endTime, data.tailModifierTransform);
+				var tailTransform = getExperimentalModifierTransform(data.strumLineID, lane, Conductor.songPosition - data.endTime, data.tailModifierTransform, data.playFieldID);
 				data.sustainEnd.x = strum.x + ((strum.width - data.sustainEnd.width) / 2) + offsetX + tailTransform.x;
-				data.sustainEnd.y = strum.y + (endDiff * pxPerMs * scrollDir) + tapHalfH + sustainYOffset + offsetY - tailTransform.y;
+				data.sustainEnd.y = fieldStrumY + (endDiff * pxPerMs * scrollDir) + tapHalfH + sustainYOffset + offsetY - tailTransform.y;
 				data.sustainEnd.angle = 0;
 				data.sustainEnd.alpha = tailTransform.alpha;
 				data.sustainEnd.flipY = downscroll;
 				data.sustainEnd.visible = tailVisible;
 			}
 			if (data.sustainEnd != null && data.sustainEnd.visible) {
-				var sustainEndShader = getExperimentalPerspectiveShader(data, "sustainEndShader", data.strumLineID, lane);
-				applyExperimentalPerspectiveToSprite(data.sustainEnd, sustainEndShader, strum, data.strumLineID, lane, Conductor.songPosition - data.endTime, Conductor.songPosition - (data.endTime + (Conductor.stepCrochet * 0.5)), true);
+				var sustainEndShader = getExperimentalPerspectiveShader(data, "sustainEndShader", data.strumLineID, lane, data.playFieldID);
+				applyExperimentalPerspectiveToSprite(data.sustainEnd, sustainEndShader, strum, data.strumLineID, lane, Conductor.songPosition - data.endTime, Conductor.songPosition - (data.endTime + (Conductor.stepCrochet * 0.5)), true, data.playFieldID);
 			}
 		}
 		data.visibleInPreview = data.sprite.visible || (data.sustainBody != null && data.sustainBody.visible) || (data.sustainEnd != null && data.sustainEnd.visible);
@@ -2297,7 +2861,8 @@ function update(elapsed) {
 	} else {
 		conductorSprY = CoolUtil.fpsLerp(conductorSprY, curStepFloat * ROW_SIZE_X, __firstFrame ? 1 : 1/3);
 	}
-	eventRenderer.conductorPos = conductorSprY/ROW_SIZE_X;
+	var beatWidth = ROW_SIZE_X * Conductor.stepsPerBeat;
+	eventRenderer.conductorPos = (conductorSprY - beatWidth)/ROW_SIZE_X;
 
 	updateUI();
 	updateInputs();
@@ -2311,6 +2876,7 @@ function update(elapsed) {
 	}
 
 	syncEditorStageToSongPosition();
+	updateEditorExtraPlayfieldStrums();
 	updateExperimentalGameplayPreview();
 
 	__crochet = ((60 / Conductor.bpm) * 1000);
@@ -2323,7 +2889,7 @@ function update(elapsed) {
 			}
 		} else {
 			_timelineScrollY += (FlxG.keys.pressed.SHIFT ? 8.0 : 1.0) * -FlxG.mouse.wheel * ROW_SIZE_Y;
-			_timelineScrollY = FlxMath.bound(_timelineScrollY, 0, Math.max(0, 30 + (ROW_SIZE_Y*timelineList.length) - 720/2.25));
+			_timelineScrollY = FlxMath.bound(_timelineScrollY, 0, Math.max(0, 30 + (ROW_SIZE_Y*getVisibleTimelineCount()) - 720/2.25));
 			camTimelineValueList.scroll.y = camTimeline.scroll.y = camTimelineList.scroll.y = CoolUtil.fpsLerp(camTimelineList.scroll.y, _timelineScrollY, 0.15);
 		}
 	} else if (!timelineWindow.hovered) {
@@ -2339,8 +2905,8 @@ function update(elapsed) {
 
 	var songLength = FlxG.sound.music.length;
 	Conductor.songPosition = FlxMath.bound(Conductor.songPosition + Conductor.songOffset, 0, songLength);
-	// Mouse-wheel/scrollbar seeks can change the position inside this update.
-	// Synchronize a second time so crossing a stage event is visible immediately.
+	
+	
 	syncEditorStageToSongPosition();
 	if (Conductor.songPosition >= songLength - Conductor.songOffset) {
 		FlxG.sound.music.pause();
@@ -2362,7 +2928,9 @@ function update(elapsed) {
 }
 
 function updateUI() {
-	camTimeline.scroll.x = conductorSprY;
+	var beatWidth = ROW_SIZE_X * Conductor.stepsPerBeat;
+	camTimeline.scroll.x = conductorSprY - beatWidth;
+	playheadLine.x = conductorSprY - camTimeline.scroll.x;
 	sectionSeparator.spacing.x = ((ROW_SIZE_X/4) * Conductor.beatsPerMeasure * Conductor.stepsPerBeat) - 1;
 	beatSeparator.spacing.x = ((ROW_SIZE_X/2) * Conductor.stepsPerBeat) - 1;
 	
@@ -2418,6 +2986,28 @@ function stagePanJustStarted():Bool {
 function endStagePan() {
 	isDraggingStage = false;
 	stagePanLastMouse = null;
+	isDraggingTimeline = false;
+	setPanCursorCapture(false);
+}
+
+function setPanCursorCapture(captured:Bool) {
+	if (panCursorCaptured == captured) return;
+	panCursorCaptured = captured;
+	if (captured) {
+		panAnchorX = FlxG.game.mouseX;
+		panAnchorY = FlxG.game.mouseY;
+		panPreviousMouseVisible = FlxG.mouse.visible;
+		FlxG.mouse.visible = false;
+	} else {
+		FlxG.mouse.visible = panPreviousMouseVisible;
+	}
+}
+
+function keepCursorAtPanAnchor() {
+	var anchorX = Std.int(panAnchorX);
+	var anchorY = Std.int(panAnchorY);
+	FlxG.mouse.setGlobalScreenPositionUnsafe(panAnchorX, panAnchorY);
+	Lib.application.window.warpMouse(anchorX, anchorY);
 }
 
 
@@ -2516,14 +3106,46 @@ function initEditorCamera() {
 
 function updateInputs() {
 
-	if(FlxG.keys.justPressed.ANY && currentFocus == null)
+	if (FlxG.keys.justPressed.ANY && (currentFocus == null || !(currentFocus is UITextBox)))
 		UIUtil.processShortcuts(topMenu);
 
 	eventRenderer.visible = !_fullscreen;
-	if (_fullscreen) return;
+	if (_fullscreen) {
+		isDraggingTimeline = false;
+		setPanCursorCapture(false);
+		return;
+	}
 
+	var mouseListPos = FlxG.mouse.getWorldPosition(camTimelineList);
+	var mouseColumnX = mouseListPos.x;
+	var mouseListY = mouseListPos.y;
+	if (FlxG.mouse.justPressedRight) {
+		if (timelineWindow.hovered && mouseColumnX >= 250) {
+			isDraggingTimeline = true;
+			isDraggingStage = false;
+			timelinePanStartStep = Conductor.curStepFloat;
+			timelinePanStartScrollY = _timelineScrollY;
+			timelinePanStartRowSizeX = ROW_SIZE_X;
+			timelinePanDeltaX = 0;
+			timelinePanDeltaY = 0;
+			setPanCursorCapture(true);
+		} else if (!timelineWindow.hovered) {
+			isDraggingTimeline = false;
+			setPanCursorCapture(true);
+		}
+	}
+	if (panCursorCaptured && !FlxG.mouse.pressedRight) {
+		isDraggingTimeline = false;
+		setPanCursorCapture(false);
+	}
+	var mouseScaleX = FlxG.scaleMode.scale.x;
+	var mouseScaleY = FlxG.scaleMode.scale.y;
+	if (mouseScaleX <= 0) mouseScaleX = 1;
+	if (mouseScaleY <= 0) mouseScaleY = 1;
+	var panRawDeltaX = panCursorCaptured && FlxG.mouse.pressedRight ? (FlxG.game.mouseX - panAnchorX) / mouseScaleX : 0;
+	var panRawDeltaY = panCursorCaptured && FlxG.mouse.pressedRight ? (FlxG.game.mouseY - panAnchorY) / mouseScaleY : 0;
 	
-	if (!timelineWindow.hovered && wantsStagePan()) {
+	if (!isDraggingTimeline && wantsStagePan() && (!timelineWindow.hovered || isDraggingStage)) {
 
 		var mouse = FlxG.mouse.getScreenPosition();
 
@@ -2539,8 +3161,8 @@ function updateInputs() {
 			var zoom = camGame.zoom;
 			if (zoom <= 0) zoom = 0.001;
 
-			var dx = mouse.x - stagePanLastMouse.x;
-			var dy = mouse.y - stagePanLastMouse.y;
+			var dx = panCursorCaptured ? FlxG.mouse.deltaScreenX : mouse.x - stagePanLastMouse.x;
+			var dy = panCursorCaptured ? FlxG.mouse.deltaScreenY : mouse.y - stagePanLastMouse.y;
 
 			camGame.scroll.x -= dx / zoom;
 			camGame.scroll.y -= dy / zoom;
@@ -2551,14 +3173,28 @@ function updateInputs() {
 	else {
 		isDraggingStage = false;
 	}
+	if (isDraggingTimeline && FlxG.mouse.pressedRight) {
+		timelinePanDeltaX += panRawDeltaX;
+		timelinePanDeltaY += panRawDeltaY;
+		if (!FlxG.sound.music.playing && timelinePanDeltaX != 0) {
+			var targetStep = Math.max(0, timelinePanStartStep - timelinePanDeltaX / timelinePanStartRowSizeX);
+			Conductor.songPosition = Conductor.getTimeForStep(targetStep) + Conductor.songOffset;
+		}
+		_timelineScrollY = FlxMath.bound(timelinePanStartScrollY - timelinePanDeltaY, 0,
+			Math.max(0, 30 + ROW_SIZE_Y * getVisibleTimelineCount() - 720/2.25));
+		camTimeline.scroll.y = camTimelineList.scroll.y = camTimelineValueList.scroll.y = _timelineScrollY;
+	}
+	if (panCursorCaptured && FlxG.mouse.pressedRight) keepCursorAtPanAnchor();
 
-	scrollBar.active = !isDragging && !isDraggingStage;
+	scrollBar.active = !isDragging && !isDraggingStage && !isDraggingTimeline;
 	
 
 	
 		var mousePos = FlxG.mouse.getWorldPosition(camTimeline);
 		if (FlxG.mouse.justPressed && timelineWindow.hovered) {
-			dragStartPos = FlxG.mouse.getWorldPosition(camTimeline);
+			clickedShaderNameColumn = mouseColumnX >= 0 && mouseColumnX < 200;
+			clickedTimelineGrid = mouseColumnX >= 250;
+			dragStartPos = clickedTimelineGrid ? FlxG.mouse.getWorldPosition(camTimeline) : null;
 			isDragging = false;
 		} else if (FlxG.mouse.justReleased) {
 			if (isDragging) {
@@ -2566,7 +3202,7 @@ function updateInputs() {
 				for (e in events) {
 					if (!selectedEvents.contains(e)) {
 						var x = e.step * ROW_SIZE_X;
-						var y = e.timelineIndex * ROW_SIZE_Y;
+						var y = e.displayTimelineIndex * ROW_SIZE_Y;
 						if ((selectionBox.x + selectionBox.bWidth > x) && (selectionBox.x < x + 20) && 
 							(selectionBox.y + selectionBox.bHeight > y) && (selectionBox.y < y + 20)) {
 							selectEvent(e, false);
@@ -2577,6 +3213,7 @@ function updateInputs() {
 			dragStartPos = null;
 		}
 
+		hoverBox.visible = timelineWindow.hovered && mouseColumnX >= 250;
 		hoverBox.x = quantStep(mousePos.x / ROW_SIZE_X) * ROW_SIZE_X;
 		hoverBox.y = Math.floor(mousePos.y / ROW_SIZE_Y) * ROW_SIZE_Y;
 
@@ -2608,12 +3245,18 @@ function updateInputs() {
 
 
 
-		if (FlxG.mouse.justReleased && !isDragging && timelineWindow.hovered) {
+		if (FlxG.mouse.justReleased && !isDragging && timelineWindow.hovered && clickedShaderNameColumn && mouseColumnX >= 0 && mouseColumnX < 200) {
+			var displayIndex = Math.floor(mouseListY / ROW_SIZE_Y);
+			var timelineIndex = getTimelineItemAtDisplayIndex(displayIndex);
+			if (timelineIndex >= 0) toggleShaderGroupAt(timelineIndex);
+		}
+
+		if (FlxG.mouse.justReleased && !isDragging && timelineWindow.hovered && clickedTimelineGrid && mouseColumnX >= 250) {
 			var clickedEvent = null;
 			for(i in eventRenderer.getVisibleStartIndex()...eventRenderer.getVisibleEndIndex()) {
 				var e = events[i];
 				var x = e.step * ROW_SIZE_X;
-				var y = e.timelineIndex * ROW_SIZE_Y;
+				var y = e.displayTimelineIndex * ROW_SIZE_Y;
 				if ((mousePos.x >= x) && (mousePos.x < x + 20) && (mousePos.y >= y) && (mousePos.y < y + 20)) {
 					if (clickedEvent == null) {
 						clickedEvent = e;
@@ -2629,8 +3272,9 @@ function updateInputs() {
 			} else {
 				if (clickedEvent == null) {
 					var step = quantStep((mousePos.x)/ROW_SIZE_X);
-					var timelineIndex = Math.floor(mousePos.y / ROW_SIZE_Y);
-					if (timelineIndex > -1 && timelineIndex < timelineList.length) {
+					var displayIndex = Math.floor(mousePos.y / ROW_SIZE_Y);
+					var timelineIndex = getTimelineItemAtDisplayIndex(displayIndex);
+					if (timelineIndex >= 0 && !toggleShaderGroupAt(timelineIndex)) {
 						addEvent(step, timelineItems[timelineIndex]);
 					}
 				} else {
@@ -2641,6 +3285,8 @@ function updateInputs() {
 
 		if (FlxG.mouse.justReleased) {
 			isDragging = false;
+			clickedShaderNameColumn = false;
+			clickedTimelineGrid = false;
 		}
 	
 
@@ -2658,9 +3304,11 @@ function quantStepRounded(step:Float, ?roundRatio:Float = 0.5):Float {
 }
 
 function addEvent(step, item) {
+	if (item == null || item.isTimelineSeparator == true) return;
 	updateEvents(step);
 	var e = callEventScriptFromItem(item, "createEventEditor", [item.name, step, item]);
 	if (e != null) {
+		if (Reflect.hasField(e, "ease")) e.ease = lastUsedModchartEase;
 		SortedArrayUtil.addSorted(events, e, function(n){return n.step;});
 		refreshEventTimings();
 
@@ -2673,6 +3321,8 @@ function editEvent(e, justPlaced:Bool) {
 	CURRENT_EVENT = e;
 	EVENT_EDIT_EVENT_SCRIPT = eventScripts.get(e.type);
 	EVENT_EDIT_CALLBACK = function() {
+		if (Reflect.hasField(e, "ease") && Reflect.field(e, "ease") != null)
+			lastUsedModchartEase = Std.string(Reflect.field(e, "ease"));
 		refreshEventTimings();
 	}
 	EVENT_EDIT_CANCEL_CALLBACK = function() {
@@ -2711,8 +3361,8 @@ function loadSong() {
 
 function isLegacyModchartXML(xml:Xml):Bool {
 	if (xml == null) return false;
-	// Match the runtime rule exactly: existing unmarked charts stay legacy.
-	// This prevents saving an ambiguous/empty legacy chart as format 2.
+	
+	
 	return !xml.exists("format") || xml.get("format") != "2";
 }
 
@@ -2951,6 +3601,7 @@ function loadEvents(reload) {
 	for (name => script in itemScripts) {
 		script.call("postXMLLoad", [xml]);
 	}
+	syncEditorPlayfieldStrums(xml);
 
 	resetValuesToDefault();
 	refreshEventTimings();
@@ -2988,6 +3639,7 @@ function refreshEventTimings() {
 		var itemIndex = timelineIndexMap.get(n);
 		e.lastValue = timelineItems[itemIndex].currentValue;
 		e.timelineIndex = itemIndex;
+		e.displayTimelineIndex = getDisplayTimelineIndex(itemIndex);
 		if (e.time != null) e.easeIndex = shaderEaseList.indexOf(e.ease);
 		if (e.selected == null) e.selected = false;
 
@@ -3238,8 +3890,8 @@ function buildXMLFromEvents(?newInitEvents = null, ?packaged = false) {
 	var xmlEvents = Xml.createElement("Events");
 	var legacyFormat = isLegacyModchartXML(xml);
 
-	// The root flags are part of the format. In particular, dropping
-	// noteModchart="true" silently converts a legacy chart on the next load.
+	
+	
 	if (xml != null) {
 		for (attribute in xml.attributes())
 			newXml.set(attribute, xml.get(attribute));
@@ -3251,8 +3903,8 @@ function buildXMLFromEvents(?newInitEvents = null, ?packaged = false) {
 
 	if (xml != null && newInitEvents == null) {
 		if (legacyFormat) {
-			// Legacy Init data is made out of Event nodes, not the Shader/Modifier
-			// nodes understood by the modern item scripts. Copy it verbatim.
+			
+			
 			for (list in xml.elementsNamed("Init")) {
 				for (node in list.elements())
 					initEvents.addChild(cloneModchartXMLNode(node));
@@ -3403,6 +4055,22 @@ function _save() {
 	xml = buildXMLFromEvents();
 	CoolUtil.safeSaveFile(getModchartSavePath(), Printer.print(xml, true));
 }
+
+function makeDifficultyMenuItem(difficulty:String) {
+	return {
+		label: difficulty,
+		onSelect: function() {
+			if (difficulty == PlayState.difficulty) return;
+			_save();
+			var songName = PlayState.SONG.meta.name;
+			PlayState.loadSong(songName, difficulty);
+			var state = new UIState();
+			state.scriptName = "ModchartEditor";
+			FlxG.switchState(state);
+		}
+	};
+}
+
 function _save_opt() {
 	xml = buildXMLFromEvents();
 	CoolUtil.safeSaveFile(getModchartSavePath(), Printer.print(xml, false));
@@ -3424,6 +4092,7 @@ function _modchart_edititems() {
 	ITEM_EDIT_SAVE_CALLBACK = function() {
 		xml = buildXMLFromEvents(ITEM_EDIT_SAVED_INIT_EVENTS);
 		loadEvents(true);
+		if (experimentalGameplayPreview) createExperimentalGameplayPreview();
 	}
 	var win = new UISubstateWindow(true, 'ModchartEditDataSubstate');
 	FlxG.sound.music.pause();
@@ -3456,6 +4125,39 @@ function _view_downscroll() {
 	for (name => script in itemScripts) {
 		script.call("onFlipScroll", [downscroll]);
 	}
+}
+
+function getPreviewNoteSkinPath():String {
+	return "game/voiid/notes/default";
+}
+
+function clearEditorPreviewStrums() {
+	for (line in strumLines) {
+		if (line == null) continue;
+		for (strum in line) {
+			if (strum == null) continue;
+			remove(strum, true);
+			strum.destroy();
+		}
+	}
+	for (field in experimentalPlayfieldStrums) {
+		if (field == null) continue;
+		for (line in field) {
+			if (line == null) continue;
+			for (strum in line) {
+				if (strum == null) continue;
+				remove(strum, true);
+				strum.destroy();
+			}
+		}
+	}
+	experimentalPlayfieldStrums = [];
+	
+	
+	experimentalStrumShaderCache = [];
+	experimentalStrumErrorTraced = false;
+	clearExperimentalPlayfieldPaths();
+	strumLines = [];
 }
 
 function _view_experimental_gameplay_preview(_) {
@@ -3610,8 +4312,8 @@ function getVerticalEventMove(event, direction:Int):Dynamic {
 	var targetItem = timelineItems[targetIndex];
 	if (targetItem == null) return null;
 	var targetEventType = callItemScriptFromItem(targetItem, "getEventNameFromItem", [targetItem]);
-	// Moving between unlike rows (for example Camera Zoom -> Shader) would need
-	// converting the event's value model, not merely changing its property.
+	
+	
 	if (targetEventType == null || targetEventType != event.type) return null;
 
 	var script = eventScripts.get(event.type);
@@ -3619,12 +4321,12 @@ function getVerticalEventMove(event, direction:Int):Dynamic {
 	var template = script.call("createEventEditor", [targetItem.name, event.step, targetItem]);
 	if (template == null) return null;
 
-	// Ensure the event script itself agrees that this template targets the row.
+	
 	var templateItemName = script.call("getItemName", [template]);
 	if (templateItemName == null || templateItemName != targetItem.name) return null;
 
-	// A numeric tween and a bool setter have different semantics. Do not silently
-	// turn one into the other while preserving values/duration.
+	
+	
 	var sourceUniformType = Reflect.field(event, "uniformType");
 	var targetUniformType = Reflect.field(template, "uniformType");
 	var sourceIsBool = sourceUniformType != null && Std.string(sourceUniformType).toLowerCase() == "bool";
@@ -3637,8 +4339,8 @@ function getVerticalEventMove(event, direction:Int):Dynamic {
 function applyVerticalEventMove(move) {
 	var event = move.event;
 	var template = move.template;
-	// These fields identify the destination property. Every value/timing field on
-	// the original event is deliberately left untouched.
+	
+	
 	for (field in ["name", "property", "uniformType"])
 		if (Reflect.hasField(template, field))
 			Reflect.setField(event, field, Reflect.field(template, field));
@@ -3647,8 +4349,8 @@ function applyVerticalEventMove(move) {
 function shiftSelectionVertical(direction:Int) {
 	if (selectedEvents.length < 1) return;
 	var moves = [];
-	// Validate the complete selection first so a blocked row cannot cause a
-	// partial move that changes the relative shape of a multi-event selection.
+	
+	
 	for (event in selectedEvents) {
 		var move = getVerticalEventMove(event, direction);
 		if (move == null) return;
@@ -3681,7 +4383,7 @@ function buildSnapsUI() {
 	var snapsTopButton = topMenuSpr.members[snapIndex];
 	var newChilds:Array<UIContextMenuOption> = [
 		{
-			label: "â†‘ Grid Snap",
+			label: "\u2191 Grid Snap",
 			keybind: [FlxKey.X],
 			onSelect: _snap_increasesnap
 		},
@@ -3690,7 +4392,7 @@ function buildSnapsUI() {
 			onSelect: _snap_resetsnap
 		},
 		{
-			label: "â†“ Grid Snap",
+			label: "\u2193 Grid Snap",
 			keybind: [FlxKey.Z],
 			onSelect: _snap_decreasesnap
 		},

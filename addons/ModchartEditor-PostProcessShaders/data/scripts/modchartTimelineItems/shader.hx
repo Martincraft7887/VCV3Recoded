@@ -299,6 +299,11 @@ function setupItemsFromXMLEditor(xml) {
         var path = "modcharts/" + node.get("shader");
         var s = new CustomShader(path);
 
+        var separatorName = "__shaderSeparator_" + timelineItems.length;
+        var separator = createTimelineItem(separatorName, "shaderSeparator", null);
+        separator.isTimelineSeparator = true;
+        timelineList[timelineList.length - 1] = node.get("name");
+
         var tlStartIndex = timelineList.length;
         
         for (definition in getShaderNodeDefinitions(node))
@@ -314,12 +319,17 @@ function setupItemsFromXMLEditor(xml) {
             camOther.addShader(s);
         }
 
-        timelineGroups.push({
+        var shaderGroup = {
+            headerIndex: tlStartIndex - 1,
             startIndex: tlStartIndex,
             endIndex: timelineList.length,
             color: FlxColor.fromString(node.get("color")),
-            bg: null
-        });
+            bg: null,
+            collapsed: false
+        };
+        separator.shaderGroup = shaderGroup;
+        timelineGroups.push(shaderGroup);
+
     }
 }
 function copyXMLItems(xml, output, packaged) {

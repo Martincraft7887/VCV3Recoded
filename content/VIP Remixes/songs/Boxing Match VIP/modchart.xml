@@ -1,138 +1,138 @@
-<Modchart>
+<Modchart stageHueCamHUD="true" format="2">
 	<Init>
-		<Shader camHUD="true" camOther="false" camGame="true" shader="MosaicEffect" name="MosaicEffect" color="#545454">
-			<Property value="20" name="strength"/>
+		<Shader camHUD="true" shader="MosaicEffect" camGame="true" camOther="false" color="#545454" name="MosaicEffect">
+			<Property name="strength" value="20"/>
 		</Shader>
-		<Shader camHUD="false" camOther="false" camGame="true" shader="BloomEffect" name="Bloom" color="#545454">
-			<Property value="1" name="contrast"/>
-			<Property value="0" name="strength"/>
-			<Property value="1" name="effect"/>
-			<Property value="0" name="brightness"/>
+		<Shader camHUD="false" shader="BloomEffect" camGame="true" camOther="false" color="#545454" name="Bloom">
+			<Property name="contrast" value="1"/>
+			<Property name="strength" value="0"/>
+			<Property name="effect" value="1"/>
+			<Property name="brightness" value="0"/>
 		</Shader>
-		<Shader camHUD="false" camOther="false" camGame="true" shader="MirrorRepeatEffect" name="MirrorGAME" color="#545454">
-			<Property value="0" name="x"/>
-			<Property value="0" name="y"/>
-			<Property value="0" name="angle"/>
-			<Property value="1" name="zoom"/>
+		<Shader camHUD="false" shader="MirrorRepeatEffect" camGame="true" camOther="false" color="#545454" name="MirrorGAME">
+			<Property name="x" value="0"/>
+			<Property name="y" value="0"/>
+			<Property name="angle" value="0"/>
+			<Property name="zoom" value="1"/>
 		</Shader>
-		<Shader camHUD="true" camOther="false" camGame="false" shader="MirrorRepeatEffect" name="MirrorHUD" color="#545454">
-			<Property value="0" name="x"/>
-			<Property value="0" name="y"/>
-			<Property value="0" name="angle"/>
-			<Property value="1" name="zoom"/>
+		<Shader camHUD="true" shader="MirrorRepeatEffect" camGame="false" camOther="false" color="#545454" name="MirrorHUD">
+			<Property name="x" value="0"/>
+			<Property name="y" value="0"/>
+			<Property name="angle" value="0"/>
+			<Property name="zoom" value="1"/>
 		</Shader>
-		<Shader camHUD="false" camOther="false" camGame="true" shader="VignetteEffect" name="Vignette" color="#545454">
-			<Property value="0" name="red"/>
-			<Property value="1" name="size"/>
-			<Property value="0" name="strength"/>
-			<Property value="0" name="blue"/>
-			<Property value="0" name="green"/>
+		<Shader camHUD="false" shader="VignetteEffect" camGame="true" camOther="false" color="#545454" name="Vignette">
+			<Property name="red" value="0"/>
+			<Property name="size" value="1"/>
+			<Property name="strength" value="0"/>
+			<Property name="blue" value="0"/>
+			<Property name="green" value="0"/>
 		</Shader>
-		<Shader camHUD="false" camOther="false" camGame="true" shader="ColorSwapEffect" name="ColorSwap" color="#545454">
-			<Property value="0" name="brt"/>
-			<Property value="0" name="sat"/>
-			<Property value="0" name="hue"/>
+		<Shader camHUD="false" shader="ColorSwapEffect" camGame="true" camOther="false" color="#545454" name="ColorSwap">
+			<Property name="brt" value="0"/>
+			<Property name="sat" value="0"/>
+			<Property name="hue" value="0"/>
 		</Shader>
-		<Shader camHUD="false" camOther="false" camGame="true" shader="ChessMania" name="Chess" color="#545454">
-			<Property value="0" name="transparency"/>
-			<Property value="1" name="chessSize"/>
-			<Property value="0" name="fisheyeStrength"/>
-			<Property value="1" name="directionY"/>
-			<Property value="1" name="chessGlow"/>
-			<Property value="0" name="iTime"/>
-			<Property value="0" name="borderWidthX"/>
-			<Property value="1" name="direction"/>
-			<Property value="0" name="borderWidthY"/>
+		<Shader camHUD="false" shader="ChessMania" camGame="true" camOther="false" color="#545454" name="Chess">
+			<Property name="transparency" value="0"/>
+			<Property name="chessSize" value="1"/>
+			<Property name="fisheyeStrength" value="0"/>
+			<Property name="directionY" value="1"/>
+			<Property name="chessGlow" value="1"/>
+			<Property name="iTime" value="0"/>
+			<Property name="borderWidthX" value="0"/>
+			<Property name="direction" value="1"/>
+			<Property name="borderWidthY" value="0"/>
 		</Shader>
-		<Shader camHUD="false" camOther="false" camGame="true" shader="BarsEffect" name="Bars" color="#545454">
-			<Property value="0.5" name="effect"/>
+		<Shader camHUD="false" shader="BarsEffect" camGame="true" camOther="false" color="#545454" name="Bars">
+			<Property name="effect" value="0.5"/>
 		</Shader>
-		<Shader camHUD="false" camOther="false" camGame="true" shader="barscolor" name="barsang" color="#545454">
-			<Property value="0" name="angle1"/>
-			<Property value="0" name="angle2"/>
-			<Property value="0" name="effect2"/>
-			<Property value="0" name="effect"/>
+		<Shader camHUD="false" shader="barscolor" camGame="true" camOther="false" color="#545454" name="barsang">
+			<Property name="angle1" value="0"/>
+			<Property name="angle2" value="0"/>
+			<Property name="effect2" value="0"/>
+			<Property name="effect" value="0"/>
 		</Shader>
-		<Shader camHUD="false" camOther="false" camGame="true" shader="BarrelBlurEffect" name="barrelGAME" color="#545454">
-			<Property value="0" name="x"/>
-			<Property value="0" name="doChroma"/>
-			<Property value="0" name="y"/>
-			<Property value="0" name="barrel"/>
-			<Property value="1" name="zoom"/>
-			<Property value="0" name="angle"/>
+		<Shader camHUD="false" shader="BarrelBlurEffect" camGame="true" camOther="false" color="#545454" name="barrelGAME">
+			<Property name="x" value="0"/>
+			<Property name="doChroma" value="0"/>
+			<Property name="y" value="0"/>
+			<Property name="barrel" value="0"/>
+			<Property name="zoom" value="1"/>
+			<Property name="angle" value="0"/>
 		</Shader>
-		<Shader camHUD="true" camOther="false" camGame="false" shader="BarrelBlurEffect" name="BarrelHUD" color="#545454">
-			<Property value="0" name="x"/>
-			<Property value="0" name="doChroma"/>
-			<Property value="0" name="y"/>
-			<Property value="0" name="barrel"/>
-			<Property value="1" name="zoom"/>
-			<Property value="0" name="angle"/>
+		<Shader camHUD="true" shader="BarrelBlurEffect" camGame="false" camOther="false" color="#545454" name="BarrelHUD">
+			<Property name="x" value="0"/>
+			<Property name="doChroma" value="0"/>
+			<Property name="y" value="0"/>
+			<Property name="barrel" value="0"/>
+			<Property name="zoom" value="1"/>
+			<Property name="angle" value="0"/>
 		</Shader>
-		<Shader camHUD="true" camOther="false" camGame="true" shader="GreyscaleEffect" name="grey" color="#545454">
-			<Property value="0" name="strength"/>
+		<Shader camHUD="true" shader="GreyscaleEffect" camGame="true" camOther="false" color="#545454" name="grey">
+			<Property name="strength" value="0"/>
 		</Shader>
-		<Shader camHUD="false" camOther="false" camGame="true" shader="godray" name="godrays" color="#545454">
-			<Property value="1.2" name="weight"/>
-			<Property value="1.5" name="density"/>
-			<Property value="0" name="iTime"/>
-			<Property value="1" name="decay"/>
-			<Property value="1.2" name="exposure"/>
+		<Shader camHUD="false" shader="godray" camGame="true" camOther="false" color="#545454" name="godrays">
+			<Property name="weight" value="1.2"/>
+			<Property name="density" value="1.5"/>
+			<Property name="iTime" value="0"/>
+			<Property name="decay" value="1"/>
+			<Property name="exposure" value="1.2"/>
 		</Shader>
-		<Shader camHUD="true" camOther="false" camGame="true" shader="VHSEffect" name="VHSEffect" color="#545454">
-			<Property value="0.005" name="chromStrength"/>
-			<Property value="0" name="iTime"/>
-			<Property value="0" name="effect"/>
+		<Shader camHUD="true" shader="VHSEffect" camGame="true" camOther="false" color="#545454" name="VHSEffect">
+			<Property name="chromStrength" value="0.005"/>
+			<Property name="iTime" value="0"/>
+			<Property name="effect" value="0"/>
 		</Shader>
-		<Modifier strumID="-1" strumLineID="-1" value="0" name="X" modifier="x" color="#545454"/>
-		<Modifier strumID="-1" strumLineID="1" value="0" name="XP" modifier="x" color="#5600FF"/>
-		<Modifier strumID="-1" strumLineID="0" value="0" name="XO" modifier="x" color="#FF0000"/>
-		<Modifier strumID="-1" strumLineID="-1" value="250" name="Y" modifier="y" color="#545454"/>
-		<Modifier strumID="-1" strumLineID="1" value="0" name="YP" modifier="y" color="#5600FF"/>
-		<Modifier strumID="-1" strumLineID="0" value="0" name="YO" modifier="y" color="#FF0000"/>
-		<Modifier strumID="-1" strumLineID="-1" value="0" name="Z" modifier="Z" color="#545454"/>
-		<Modifier strumID="-1" strumLineID="1" value="0" name="ZP" modifier="Z" color="#5600FF"/>
-		<Modifier strumID="-1" strumLineID="0" value="0" name="ZO" modifier="Z" color="#FF0000"/>
-		<Modifier strumID="-1" strumLineID="-1" value="0" name="AngleZ" modifier="angleZ" color="#545454"/>
-		<Modifier strumID="-1" strumLineID="1" value="0" name="AngleZP" modifier="angleZ" color="#5600FF"/>
-		<Modifier strumID="-1" strumLineID="0" value="0" name="AngleZO" modifier="angleZ" color="#FF0000"/>
-		<Modifier strumID="-1" strumLineID="-1" value="0" name="AngleY" modifier="angleY" color="#545454"/>
-		<Modifier strumID="-1" strumLineID="1" value="0" name="AngleYP" modifier="angleY" color="#5600FF"/>
-		<Modifier strumID="-1" strumLineID="0" value="0" name="AngleYO" modifier="angleY" color="#FF0000"/>
-		<Modifier strumID="-1" strumLineID="-1" value="0" name="AngleX" modifier="angleX" color="#545454"/>
-		<Modifier strumID="-1" strumLineID="1" value="0" name="AngleXP" modifier="angleX" color="#5600FF"/>
-		<Modifier strumID="-1" strumLineID="0" value="0" name="AngleXO" modifier="angleX" color="#FF0000"/>
-		<Modifier strumID="-1" strumLineID="-1" value="0" name="tipsy" modifier="tipsy" color="#545454">
-			<SubMod value="1" name="speed"/>
+		<Modifier strumLineID="-1" strumID="-1" value="0" color="#545454" modifier="x" name="X"/>
+		<Modifier strumLineID="1" strumID="-1" value="0" color="#5600FF" modifier="x" name="XP"/>
+		<Modifier strumLineID="0" strumID="-1" value="0" color="#FF0000" modifier="x" name="XO"/>
+		<Modifier strumLineID="-1" strumID="-1" value="250" color="#545454" modifier="y" name="Y"/>
+		<Modifier strumLineID="1" strumID="-1" value="0" color="#5600FF" modifier="y" name="YP"/>
+		<Modifier strumLineID="0" strumID="-1" value="0" color="#FF0000" modifier="y" name="YO"/>
+		<Modifier strumLineID="-1" strumID="-1" value="0" color="#545454" modifier="Z" name="Z"/>
+		<Modifier strumLineID="1" strumID="-1" value="0" color="#5600FF" modifier="Z" name="ZP"/>
+		<Modifier strumLineID="0" strumID="-1" value="0" color="#FF0000" modifier="Z" name="ZO"/>
+		<Modifier strumLineID="-1" strumID="-1" value="0" color="#545454" modifier="angleZ" name="AngleZ"/>
+		<Modifier strumLineID="1" strumID="-1" value="0" color="#5600FF" modifier="angleZ" name="AngleZP"/>
+		<Modifier strumLineID="0" strumID="-1" value="0" color="#FF0000" modifier="angleZ" name="AngleZO"/>
+		<Modifier strumLineID="-1" strumID="-1" value="0" color="#545454" modifier="angleY" name="AngleY"/>
+		<Modifier strumLineID="1" strumID="-1" value="0" color="#5600FF" modifier="angleY" name="AngleYP"/>
+		<Modifier strumLineID="0" strumID="-1" value="0" color="#FF0000" modifier="angleY" name="AngleYO"/>
+		<Modifier strumLineID="-1" strumID="-1" value="0" color="#545454" modifier="angleX" name="AngleX"/>
+		<Modifier strumLineID="1" strumID="-1" value="0" color="#5600FF" modifier="angleX" name="AngleXP"/>
+		<Modifier strumLineID="0" strumID="-1" value="0" color="#FF0000" modifier="angleX" name="AngleXO"/>
+		<Modifier strumLineID="-1" strumID="-1" value="0" color="#545454" modifier="tipsy" name="tipsy">
+			<SubMod name="speed" value="1"/>
 		</Modifier>
-		<Modifier strumID="-1" strumLineID="1" value="0" name="IncomingAngleXP" modifier="incomingAngleX" color="#5600FF"/>
-		<Modifier strumID="-1" strumLineID="0" value="0" name="IncomingAngleXO" modifier="incomingAngleX" color="#FF0000"/>
-		<Modifier strumID="-1" strumLineID="1" value="0" name="incomingAngleYP" modifier="incomingAngleY" color="#5600FF"/>
-		<Modifier strumID="-1" strumLineID="0" value="0" name="incomingAngleYO" modifier="incomingAngleY" color="#FF0000"/>
-		<Modifier strumID="-1" strumLineID="1" value="0" name="incomingAngleZP" modifier="incomingAngleZ" color="#5600FF"/>
-		<Modifier strumID="-1" strumLineID="0" value="0" name="incomingAngleZO" modifier="incomingAngleZ" color="#FF0000"/>
-		<Modifier strumID="0" strumLineID="1" value="0" name="XPLeft" modifier="x" color="#E200FF"/>
-		<Modifier strumID="1" strumLineID="1" value="0" name="XPDown" modifier="x" color="#00F8FF"/>
-		<Modifier strumID="2" strumLineID="1" value="0" name="XPUp" modifier="x" color="#2CFF00"/>
-		<Modifier strumID="3" strumLineID="1" value="0" name="XPRight" modifier="x" color="#FF0000"/>
-		<Modifier strumID="0" strumLineID="1" value="0" name="YPLeft" modifier="y" color="#E200FF"/>
-		<Modifier strumID="1" strumLineID="1" value="0" name="YPDown" modifier="y" color="#00F8FF"/>
-		<Modifier strumID="2" strumLineID="1" value="0" name="YPUp" modifier="y" color="#2CFF00"/>
-		<Modifier strumID="3" strumLineID="1" value="0" name="YPRight" modifier="y" color="#FF0000"/>
-		<Modifier strumID="0" strumLineID="0" value="0" name="XOLeft" modifier="x" color="#E200FF"/>
-		<Modifier strumID="1" strumLineID="0" value="0" name="XODown" modifier="x" color="#00F8FF"/>
-		<Modifier strumID="2" strumLineID="0" value="0" name="XOUp" modifier="x" color="#2CFF00"/>
-		<Modifier strumID="3" strumLineID="0" value="0" name="XORight" modifier="x" color="#FF0000"/>
-		<Modifier strumID="0" strumLineID="0" value="0" name="YOLeft" modifier="y" color="#E200FF"/>
-		<Modifier strumID="1" strumLineID="0" value="0" name="YODown" modifier="y" color="#00F8FF"/>
-		<Modifier strumID="2" strumLineID="0" value="0" name="YOUp" modifier="y" color="#2CFF00"/>
-		<Modifier strumID="3" strumLineID="0" value="0" name="YORight" modifier="y" color="#FF0000"/>
-		<Modifier strumID="-1" strumLineID="-1" value="0" name="Rotate" modifier="strumLineRotate" color="#545454">
-			<SubMod value="0" name="z"/>
-			<SubMod value="0" name="x"/>
-			<SubMod value="0" name="y"/>
+		<Modifier strumLineID="1" strumID="-1" value="0" color="#5600FF" modifier="incomingAngleX" name="IncomingAngleXP"/>
+		<Modifier strumLineID="0" strumID="-1" value="0" color="#FF0000" modifier="incomingAngleX" name="IncomingAngleXO"/>
+		<Modifier strumLineID="1" strumID="-1" value="0" color="#5600FF" modifier="incomingAngleY" name="incomingAngleYP"/>
+		<Modifier strumLineID="0" strumID="-1" value="0" color="#FF0000" modifier="incomingAngleY" name="incomingAngleYO"/>
+		<Modifier strumLineID="1" strumID="-1" value="0" color="#5600FF" modifier="incomingAngleZ" name="incomingAngleZP"/>
+		<Modifier strumLineID="0" strumID="-1" value="0" color="#FF0000" modifier="incomingAngleZ" name="incomingAngleZO"/>
+		<Modifier strumLineID="1" strumID="0" value="0" color="#E200FF" modifier="x" name="XPLeft"/>
+		<Modifier strumLineID="1" strumID="1" value="0" color="#00F8FF" modifier="x" name="XPDown"/>
+		<Modifier strumLineID="1" strumID="2" value="0" color="#2CFF00" modifier="x" name="XPUp"/>
+		<Modifier strumLineID="1" strumID="3" value="0" color="#FF0000" modifier="x" name="XPRight"/>
+		<Modifier strumLineID="1" strumID="0" value="0" color="#E200FF" modifier="y" name="YPLeft"/>
+		<Modifier strumLineID="1" strumID="1" value="0" color="#00F8FF" modifier="y" name="YPDown"/>
+		<Modifier strumLineID="1" strumID="2" value="0" color="#2CFF00" modifier="y" name="YPUp"/>
+		<Modifier strumLineID="1" strumID="3" value="0" color="#FF0000" modifier="y" name="YPRight"/>
+		<Modifier strumLineID="0" strumID="0" value="0" color="#E200FF" modifier="x" name="XOLeft"/>
+		<Modifier strumLineID="0" strumID="1" value="0" color="#00F8FF" modifier="x" name="XODown"/>
+		<Modifier strumLineID="0" strumID="2" value="0" color="#2CFF00" modifier="x" name="XOUp"/>
+		<Modifier strumLineID="0" strumID="3" value="0" color="#FF0000" modifier="x" name="XORight"/>
+		<Modifier strumLineID="0" strumID="0" value="0" color="#E200FF" modifier="y" name="YOLeft"/>
+		<Modifier strumLineID="0" strumID="1" value="0" color="#00F8FF" modifier="y" name="YODown"/>
+		<Modifier strumLineID="0" strumID="2" value="0" color="#2CFF00" modifier="y" name="YOUp"/>
+		<Modifier strumLineID="0" strumID="3" value="0" color="#FF0000" modifier="y" name="YORight"/>
+		<Modifier strumLineID="-1" strumID="-1" value="0" color="#545454" modifier="strumLineRotate" name="Rotate">
+			<SubMod name="z" value="0"/>
+			<SubMod name="x" value="0"/>
+			<SubMod name="y" value="0"/>
 		</Modifier>
-		<Modifier strumID="-1" strumLineID="-1" value="0" name="xSplit" modifier="xSplit" color="#545454"/>
+		<Modifier strumLineID="-1" strumID="-1" value="0" color="#545454" modifier="xSplit" name="xSplit"/>
 	</Init>
 	<Events>
 		<Event step="0" time="128" value="0" property="effect" ease="linear" type="tweenShaderProperty" startValue="0.5" name="Bars"/>
@@ -165,7 +165,7 @@
 		<Event step="242" time="2" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="1.4" name="Bloom"/>
 		<Event step="248" time="12" value="-12" property="angle" ease="quartOut" type="tweenShaderProperty" startValue="0" name="MirrorGAME"/>
 		<Event step="248" time="8" value="-1" property="brightness" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="Bloom"/>
-		<Event step="248" time="16" value="4" property="x" ease="quintOut" type="tweenShaderProperty" startValue="0" name="MirrorGAME"/>
+		<Event step="248" time="16" value="4" property="x" ease="circOut" type="tweenShaderProperty" startValue="0" name="MirrorGAME"/>
 		<Event step="252" time="4" value="0" property="transparency" ease="cubeInOut" type="tweenShaderProperty" startValue="0.4" name="Chess"/>
 		<Event step="256" time="1" value="0" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="0.2" name="tipsy"/>
 		<Event step="256" time="4" value="300" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="X"/>
@@ -466,8 +466,8 @@
 		<Event step="896" time="12" value="-600" property="value" ease="smootherStepInOut" type="tweenModifierValue" startValue="0" name="XPLeft"/>
 		<Event step="912" time="12" value="-800" property="value" ease="smootherStepInOut" type="tweenModifierValue" startValue="0" name="YPDown"/>
 		<Event step="912" time="12" value="400" property="value" ease="smootherStepInOut" type="tweenModifierValue" startValue="0" name="YPUp"/>
+		<Event step="924" time="4" value="0.5" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="Bars"/>
 		<Event step="928" time="4" value="1" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="VHSEffect"/>
-		<Event step="928" time="4" value="0.5" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="Bars"/>
 		<Event step="928" time="12" value="0" property="value" ease="smootherStepInOut" type="tweenModifierValue" startValue="250" name="ZO"/>
 		<Event step="944" time="0" value="400" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="YOUp"/>
 		<Event step="944" time="0" value="-800" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="YODown"/>
@@ -485,9 +485,9 @@
 		<Event step="976" time="16" value="0" property="value" ease="smootherStepInOut" type="tweenModifierValue" startValue="-800" name="YODown"/>
 		<Event step="992" time="16" value="0" property="value" ease="elasticInOut" type="tweenModifierValue" startValue="320" name="XO"/>
 		<Event step="992" time="16" value="0" property="value" ease="elasticInOut" type="tweenModifierValue" startValue="-320" name="XP"/>
-		<Event step="1180" time="2" value="0.5" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="Bars"/>
 		<Event step="1180" time="4" value="0" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="VHSEffect"/>
 		<Event step="1180" time="4" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="grey"/>
-		<Event step="1182" time="4" value="0" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="0.5" name="Bars"/>
+		<Event step="1180" time="4" value="0.5" property="effect" ease="expoIn" type="tweenShaderProperty" startValue="0" name="Bars"/>
+		<Event step="1184" time="4" value="0" property="effect" ease="expoOut" type="tweenShaderProperty" startValue="0.5" name="Bars"/>
 	</Events>
 </Modchart>

@@ -1826,6 +1826,7 @@ function update(elapsed) {
 			reloadCategory = false;
 			autoplayElapsed = 0;
 			songInstPlaying = false;
+			if (songs.length > 0) queueInstPreview(instPreviewDelay);
 			inputLock = 0.18;
 		} else {
 			trace("PortFreeState: ACCEPT song -> PlayState");

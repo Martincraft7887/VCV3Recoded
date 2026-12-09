@@ -51,9 +51,23 @@ function clearStageHueHUDShader() {
     stageHueHUDShader = null;
 }
 
+function isStageHueCameraEffectEnabled():Bool {
+    try {
+        var saveData = FlxG.save == null ? null : FlxG.save.data;
+        if (saveData == null) return true;
+
+        // Voiid Chronicles has its own toggle namespace; the other mods use
+        // the shared ShaderModcharts setting.
+        if (Reflect.field(saveData, "voiidNoteModcharts") != null)
+            return Reflect.field(saveData, "voiidShaderModcharts") != false;
+        return Reflect.field(saveData, "ShaderModcharts") != false;
+    } catch(e:Dynamic) {}
+    return true;
+}
+
 function applyStageHueHUDShader(shader) {
     var hud = getStageHueHUDCamera();
-    if (!stageHueApplyHUD || shader == null || hud == null) {
+    if (!stageHueApplyHUD || !isStageHueCameraEffectEnabled() || shader == null || hud == null) {
         clearStageHueHUDShader();
         return;
     }

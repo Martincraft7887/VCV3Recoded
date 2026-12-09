@@ -1,60 +1,63 @@
-<Modchart>
+<Modchart stageHueCamHUD="true" format="2">
 	<Init>
 		<Shader camHUD="false" camOther="false" camGame="true" shader="M/Sunrays" name="sunray" color="#545454">
-			<Property value="0.7" name="ksum"/>
-			<Property value="0.8" name="eatt"/>
-			<Property value="1" name="hh"/>
 			<Property value="50" name="num_samples"/>
+			<Property value="1" name="hh"/>
+			<Property value="0.8" name="eatt"/>
 			<Property value="0.1" name="kstep"/>
+			<Property value="0.7" name="ksum"/>
 		</Shader>
 		<Shader camHUD="true" camOther="false" camGame="true" shader="negative" name="negative" color="#545454">
 			<Property value="0" name="strength"/>
 		</Shader>
 		<Shader camHUD="false" camOther="false" camGame="true" shader="MirrorRepeatWarpEffect" name="mirror" color="#545454">
-			<Property value="0" name="warp"/>
-			<Property value="0" name="x"/>
-			<Property value="0" name="y"/>
 			<Property value="1" name="zoom"/>
 			<Property value="0" name="angle"/>
+			<Property value="0" name="x"/>
+			<Property value="0" name="y"/>
+			<Property value="0" name="warp"/>
+			<Property value="0" name="iTime"/>
 		</Shader>
 		<Shader camHUD="false" camOther="false" camGame="true" shader="MirrorRepeatWarpEffect" name="mirror2" color="#545454">
-			<Property value="0" name="warp"/>
-			<Property value="0" name="x"/>
-			<Property value="0" name="y"/>
 			<Property value="1" name="zoom"/>
 			<Property value="0" name="angle"/>
+			<Property value="0" name="x"/>
+			<Property value="0" name="y"/>
+			<Property value="0" name="warp"/>
+			<Property value="0" name="iTime"/>
 		</Shader>
 		<Shader camHUD="true" camOther="false" camGame="true" shader="BarrelBlurEffect" name="BarrelBlurEffect" color="#545454">
-			<Property value="0" name="x"/>
-			<Property value="0" name="doChroma"/>
-			<Property value="0" name="y"/>
-			<Property value="0" name="barrel"/>
 			<Property value="1" name="zoom"/>
 			<Property value="0" name="angle"/>
+			<Property value="0" name="x"/>
+			<Property value="0" name="y"/>
+			<Property value="0" name="barrel"/>
+			<Property value="0" name="doChroma"/>
+			<Property value="0" name="iTime"/>
 		</Shader>
 		<Shader camHUD="true" camOther="false" camGame="true" shader="SpeedEffect" name="SpeedEffect" color="#545454">
 			<Property value="0" name="iTime"/>
 			<Property value="0" name="effect"/>
 		</Shader>
 		<Shader camHUD="true" camOther="false" camGame="false" shader="VignetteEffect" name="vignette" color="#545454">
-			<Property value="0" name="red"/>
-			<Property value="1" name="size"/>
 			<Property value="0" name="strength"/>
-			<Property value="0" name="blue"/>
+			<Property value="1" name="size"/>
+			<Property value="0" name="red"/>
 			<Property value="0" name="green"/>
+			<Property value="0" name="blue"/>
+			<Property type="bool" value="true" name="followAlpha"/>
 		</Shader>
 		<Shader camHUD="true" camOther="false" camGame="true" shader="MosaicEffect" name="MosaicEffect" color="#545454">
 			<Property value="0" name="strength"/>
 		</Shader>
 		<Shader camHUD="false" camOther="false" camGame="true" shader="SparkEffect" name="sparks" color="#545454">
-			<Property value="0" name="warp"/>
-			<Property value="140" name="size"/>
-			<Property value="0.82" name="red"/>
-			<Property value="1.2" name="scale"/>
 			<Property value="0" name="iTime"/>
-			<Property value="0.82" name="blue"/>
-			<Property value="1" name="speed"/>
+			<Property value="0.82" name="red"/>
 			<Property value="0.1" name="green"/>
+			<Property value="0.82" name="blue"/>
+			<Property value="140" name="size"/>
+			<Property value="1.2" name="scale"/>
+			<Property value="0" name="warp"/>
 		</Shader>
 		<Shader camHUD="true" camOther="false" camGame="true" shader="GreyscaleEffect" name="grey" color="#545454">
 			<Property value="0" name="strength"/>
@@ -67,26 +70,26 @@
 		</Shader>
 		<Shader camHUD="true" camOther="false" camGame="true" shader="BloomEffect" name="Bloom" color="#545454">
 			<Property value="1" name="contrast"/>
-			<Property value="0" name="strength"/>
-			<Property value="1" name="effect"/>
 			<Property value="0" name="brightness"/>
+			<Property value="1" name="effect"/>
+			<Property value="0" name="strength"/>
 		</Shader>
 		<Shader camHUD="true" camOther="false" camGame="true" shader="GlitchEffect" name="GlitchEffect" color="#545454">
 			<Property value="0" name="iTime"/>
 			<Property value="0" name="strength"/>
 		</Shader>
 		<Shader camHUD="true" camOther="false" camGame="true" shader="colorswap" name="colorswap" color="#545454">
-			<Property value="0" name="brt"/>
-			<Property value="0" name="sat"/>
 			<Property value="0" name="hue"/>
+			<Property value="0" name="sat"/>
+			<Property value="0" name="brt"/>
 		</Shader>
 		<Shader camHUD="true" camOther="false" camGame="false" shader="M/alpha" name="alpha" color="#545454">
-			<Property value="1" name="intensity"/>
 			<Property value="0" name="strength"/>
+			<Property value="1" name="intensity"/>
 		</Shader>
 		<Shader camHUD="false" camOther="false" camGame="true" shader="BreakGlassMania" name="BreakG" color="#545454">
-			<Property value="0" name="strength"/>
 			<Property value="0" name="u_pointCount"/>
+			<Property value="0" name="strength"/>
 		</Shader>
 		<Modifier strumID="-1" strumLineID="-1" value="0" name="X" modifier="x" color="#545454"/>
 		<Modifier strumID="-1" strumLineID="-1" value="250" name="Y" modifier="y" color="#545454"/>
@@ -99,6 +102,15 @@
 		<Modifier strumID="-1" strumLineID="1" value="0" name="CenterHitYP" modifier="centerHitY" color="#5600FF"/>
 		<Modifier strumID="-1" strumLineID="0" value="0" name="CenterHitZO" modifier="centerHitZ" color="#FF0000"/>
 		<Modifier strumID="-1" strumLineID="1" value="0" name="CenterHitZP" modifier="centerHitZ" color="#5600FF"/>
+		<Modifier strumID="-1" strumLineID="-1" value="0" name="custX" modifier="M/centerHitCustomX" color="#545454">
+			<SubMod value="1" name="center"/>
+		</Modifier>
+		<Modifier strumID="-1" strumLineID="-1" value="0" name="custY" modifier="M/centerHitCustomY" color="#545454">
+			<SubMod value="1" name="center"/>
+		</Modifier>
+		<Modifier strumID="-1" strumLineID="-1" value="0" name="custZ" modifier="M/centerHitCustomZ" color="#545454">
+			<SubMod value="1" name="center"/>
+		</Modifier>
 	</Init>
 	<Events>
 		<Event step="0" time="130" value="0" property="effect" ease="linear" type="tweenShaderProperty" startValue="0.5" name="bars"/>
@@ -106,24 +118,32 @@
 		<Event step="0" time="130" value="0" property="angle" ease="circIn" type="tweenShaderProperty" startValue="180" name="mirror"/>
 		<Event step="0" time="130" value="1" property="zoom" ease="circIn" type="tweenShaderProperty" startValue="25" name="mirror"/>
 		<Event step="160" time="12" value="0" property="warp" ease="bounceInOut" type="tweenShaderProperty" startValue="-0.4" name="mirror2"/>
+		<Event step="160" time="12" value="0.55" property="hue" ease="linear" type="tweenStageHue" startValue="0"/>
+		<Event step="224" time="0" value="0.2" property="hue" ease="linear" type="tweenStageHue" startValue="0.3"/>
 		<Event step="224" time="4" value="100" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="250" name="Y"/>
 		<Event step="224" time="4" value="0" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="0.1" name="mirror2"/>
+		<Event step="232" time="0" value="0.1" property="hue" ease="linear" type="tweenStageHue" startValue="0.2"/>
 		<Event step="232" time="4" value="50" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="100" name="Y"/>
 		<Event step="232" time="4" value="0" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="0.2" name="mirror2"/>
+		<Event step="240" time="0" value="0" property="hue" ease="linear" type="tweenStageHue" startValue="0.1"/>
 		<Event step="240" time="4" value="0" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="50" name="Y"/>
 		<Event step="240" time="4" value="0" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="0.3" name="mirror2"/>
-		<Event step="256" time="4" value="1" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="negative"/>
+		<Event step="256" time="4" value="1" property="strength" ease="expoOut" type="tweenShaderProperty" startValue="0" name="negative"/>
+		<Event step="256" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="45"/>
 		<Event step="256" time="4" value="2" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="tipsy"/>
-		<Event step="256" time="4" value="-1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
+		<Event step="256" time="4" value="-1" property="zoom" ease="expoOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
 		<Event step="256" time="6" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="GlitchEffect"/>
 		<Event step="256" time="4" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="4" name="MosaicEffect"/>
-		<Event step="272" time="4" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="-1" name="mirror"/>
-		<Event step="272" time="4" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="negative"/>
+		<Event step="272" time="4" value="1" property="zoom" ease="expoOut" type="tweenShaderProperty" startValue="-1" name="mirror"/>
+		<Event step="272" time="4" value="0" property="strength" ease="expoOut" type="tweenShaderProperty" startValue="1" name="negative"/>
+		<Event step="272" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="-45"/>
 		<Event step="272" time="4" value="0" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="2" name="tipsy"/>
 		<Event step="272" time="4" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="-2" name="GlitchEffect"/>
+		<Event step="296" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="45"/>
 		<Event step="296" time="4" value="0.3" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="tipsy"/>
 		<Event step="302" time="4" value="0.2" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="302" time="4" value="1.4" property="zoom" ease="expoOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
+		<Event step="304" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="-45"/>
 		<Event step="304" time="4" value="0" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="0.3" name="tipsy"/>
 		<Event step="304" time="4" value="90" property="angle" ease="expoOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="304" time="4" value="3" property="x" ease="expoOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
@@ -137,56 +157,76 @@
 		<Event step="314" time="4" value="1" property="zoom" ease="expoOut" type="tweenShaderProperty" startValue="1.4" name="mirror"/>
 		<Event step="318" time="2" value="0" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="-0.2" name="mirror"/>
 		<Event step="318" time="4" value="1.4" property="zoom" ease="quadInOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
-		<Event step="320" time="32" value="0" ease="linear" type="tweenStageHue" startValue="1"/>
+		<Event step="320" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="45"/>
+		<Event step="320" time="32" value="0" property="hue" ease="linear" type="tweenStageHue" startValue="1"/>
 		<Event step="320" time="36" value="-0.2" property="warp" ease="bounceInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="320" time="4" value="0.4" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="tipsy"/>
 		<Event step="321" time="40" value="360" property="angle" ease="cubeInOut" type="tweenShaderProperty" startValue="180" name="mirror"/>
 		<Event step="321" time="44" value="16" property="y" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
+		<Event step="336" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="-45"/>
+		<Event step="344" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="45"/>
+		<Event step="348" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="-45"/>
+		<Event step="360" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="45"/>
 		<Event step="360" time="4" value="0" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="0.4" name="tipsy"/>
 		<Event step="360" time="4" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.5" name="mirror"/>
 		<Event step="360" time="4" value="0" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="-0.5" name="mirror"/>
+		<Event step="368" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="-45"/>
 		<Event step="368" time="4" value="7.2" property="x" ease="cubeInOut" type="tweenShaderProperty" startValue="7" name="mirror"/>
 		<Event step="368" time="4" value="-50" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="X"/>
 		<Event step="376" time="4" value="6.8" property="x" ease="cubeInOut" type="tweenShaderProperty" startValue="7.2" name="mirror"/>
 		<Event step="376" time="4" value="50" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="-50" name="X"/>
+		<Event step="376" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="45"/>
 		<Event step="380" time="4" value="7" property="x" ease="cubeInOut" type="tweenShaderProperty" startValue="6.8" name="mirror"/>
 		<Event step="380" time="4" value="0" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="50" name="X"/>
+		<Event step="380" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="-45"/>
 		<Event step="382" time="4" value="1.7" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
+		<Event step="384" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="45"/>
 		<Event step="384" time="4" value="0" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="0.2" name="mirror"/>
-		<Event step="384" time="32" value="0" ease="linear" type="tweenStageHue" startValue="-1"/>
+		<Event step="384" time="32" value="0" property="hue" ease="linear" type="tweenStageHue" startValue="-1"/>
 		<Event step="384" time="16" value="0" property="x" ease="cubeInOut" type="tweenShaderProperty" startValue="7" name="mirror"/>
 		<Event step="384" time="36" value="0" property="y" ease="cubeInOut" type="tweenShaderProperty" startValue="16" name="mirror"/>
 		<Event step="388" time="12" value="180" property="angle" ease="smootherStepInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="400" time="16" value="8" property="x" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
+		<Event step="400" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="-45"/>
 		<Event step="400" time="20" value="0" property="angle" ease="smootherStepInOut" type="tweenShaderProperty" startValue="180" name="mirror"/>
 		<Event step="418" time="4" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.7" name="mirror"/>
-		<Event step="444" time="4" value="0" ease="linear" type="tweenStageHue" startValue="0.1"/>
+		<Event step="424" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="45"/>
+		<Event step="432" time="8" value="0" ease="expoOut" type="addCameraAngle" startValue="-45"/>
+		<Event step="444" time="4" value="0" property="hue" ease="linear" type="tweenStageHue" startValue="0.1"/>
 		<Event step="444" time="4" value="0.1" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="bars"/>
-		<Event step="448" time="12" value="0" ease="linear" type="tweenStageHue" startValue="0.2"/>
+		<Event step="448" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-100" name="custY"/>
+		<Event step="448" time="12" value="0" property="hue" ease="linear" type="tweenStageHue" startValue="0.2"/>
 		<Event step="448" time="4" value="-10" property="angle" ease="smootherStepInOut" type="tweenShaderProperty" startValue="10" name="mirror"/>
 		<Event step="448" time="4" value="-2" property="x" ease="smootherStepInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="460" time="4" value="0.2" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="0.1" name="bars"/>
+		<Event step="463" time="0" value="2" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="1" name="custY"/>
+		<Event step="464" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-100" name="custY"/>
 		<Event step="464" time="4" value="2.2" property="y" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="464" time="4" value="0.7" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="0.8" name="mirror"/>
 		<Event step="464" time="4" value="20" property="angle" ease="smootherStepInOut" type="tweenShaderProperty" startValue="-10" name="mirror"/>
-		<Event step="464" time="12" value="0" ease="linear" type="tweenStageHue" startValue="0.3"/>
+		<Event step="464" time="12" value="0" property="hue" ease="linear" type="tweenStageHue" startValue="0.3"/>
+		<Event step="479" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="2" name="custY"/>
 		<Event step="480" time="4" value="30" property="angle" ease="cubeInOut" type="tweenShaderProperty" startValue="-20" name="mirror"/>
-		<Event step="480" time="12" value="0" ease="linear" type="tweenStageHue" startValue="0.4"/>
+		<Event step="480" time="12" value="0" property="hue" ease="linear" type="tweenStageHue" startValue="0.4"/>
+		<Event step="480" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-100" name="custY"/>
 		<Event step="480" time="4" value="1" property="x" ease="cubeInOut" type="tweenShaderProperty" startValue="-2" name="mirror"/>
 		<Event step="480" time="4" value="0.6" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="0.7" name="mirror"/>
 		<Event step="480" time="4" value="0.3" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="0.2" name="bars"/>
 		<Event step="496" time="4" value="0.8" property="y" ease="cubeInOut" type="tweenShaderProperty" startValue="2" name="mirror"/>
+		<Event step="496" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-100" name="custY"/>
+		<Event step="496" time="0" value="2" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="1" name="custY"/>
 		<Event step="496" time="4" value="-40" property="angle" ease="cubeInOut" type="tweenShaderProperty" startValue="30" name="mirror"/>
-		<Event step="496" time="12" value="0" ease="linear" type="tweenStageHue" startValue="0.5"/>
+		<Event step="496" time="12" value="0" property="hue" ease="linear" type="tweenStageHue" startValue="0.5"/>
 		<Event step="496" time="4" value="0.5" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="0.6" name="mirror"/>
 		<Event step="496" time="4" value="0.4" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="0.3" name="bars"/>
-		<Event step="512" time="16" value="0" ease="linear" type="tweenStageHue" startValue="0.8"/>
-		<Event step="512" time="8" value="0" property="y" ease="expoOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
-		<Event step="512" time="8" value="0" property="x" ease="expoOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
-		<Event step="512" time="6" value="0.1" property="hue" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="colorswap"/>
-		<Event step="512" time="4" value="0" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="0.4" name="bars"/>
-		<Event step="512" time="14" value="0" property="angle" ease="expoOut" type="tweenShaderProperty" startValue="-40" name="mirror"/>
-		<Event step="512" time="18" value="1" property="zoom" ease="expoOut" type="tweenShaderProperty" startValue="0.5" name="mirror"/>
+		<Event step="512" time="16" value="0" property="hue" ease="linear" type="tweenStageHue" startValue="0.8"/>
+		<Event step="512" time="16" value="0" property="y" ease="expoOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
+		<Event step="512" time="16" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-100" name="custY"/>
+		<Event step="512" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="512" time="16" value="0" property="x" ease="expoOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
+		<Event step="512" time="16" value="0" property="effect" ease="expoOut" type="tweenShaderProperty" startValue="0.4" name="bars"/>
+		<Event step="512" time="16" value="0" property="angle" ease="expoOut" type="tweenShaderProperty" startValue="-40" name="mirror"/>
+		<Event step="512" time="16" value="1" property="zoom" ease="expoOut" type="tweenShaderProperty" startValue="0.5" name="mirror"/>
 		<Event step="558" time="4" value="1.5" property="zoom" ease="smootherStepInOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
 		<Event step="560" time="8" value="3" property="x" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="565" time="3" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.5" name="mirror"/>
@@ -194,7 +234,7 @@
 		<Event step="568" time="8" value="4" property="y" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="574" time="4" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.3" name="mirror"/>
 		<Event step="576" time="4" value="0" property="x" ease="cubeInOut" type="tweenShaderProperty" startValue="3" name="mirror"/>
-		<Event step="576" time="32" value="0" ease="linear" type="tweenStageHue" startValue="0.5"/>
+		<Event step="576" time="32" value="0" property="hue" ease="linear" type="tweenStageHue" startValue="0.5"/>
 		<Event step="576" time="14" value="40" property="angle" ease="smootherStepInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="576" time="28" value="-20" property="y" ease="smootherStepInOut" type="tweenShaderProperty" startValue="4" name="mirror"/>
 		<Event step="590" time="14" value="0" property="angle" ease="smootherStepInOut" type="tweenShaderProperty" startValue="40" name="mirror"/>
@@ -203,28 +243,33 @@
 		<Event step="630" time="5" value="30" property="angle" ease="smootherStepInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="635" time="5" value="-0.5" property="x" ease="smootherStepInOut" type="tweenShaderProperty" startValue="0.5" name="mirror"/>
 		<Event step="635" time="5" value="-30" property="angle" ease="smootherStepInOut" type="tweenShaderProperty" startValue="30" name="mirror"/>
-		<Event step="640" time="1" value="0.1" property="hue" ease="cubeInOut" type="tweenShaderProperty" startValue="-0.1" name="colorswap"/>
 		<Event step="640" time="2" value="0" property="angle" ease="cubeInOut" type="tweenShaderProperty" startValue="-30" name="mirror"/>
 		<Event step="640" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.4" name="BarrelBlurEffect"/>
-		<Event step="640" time="4" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="GlitchEffect"/>
 		<Event step="640" time="2" value="0" property="x" ease="cubeInOut" type="tweenShaderProperty" startValue="-0.5" name="mirror"/>
-		<Event step="640" time="2" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="0.5" name="GlitchEffect"/>
+		<Event step="640" time="0" value="0.1" property="hue" ease="linear" type="tweenStageHue" startValue="0"/>
+		<Event step="640" time="4" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="GlitchEffect"/>
 		<Event step="656" time="2" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="GlitchEffect"/>
-		<Event step="656" time="4" value="0.1" ease="linear" type="tweenStageHue" startValue="0"/>
+		<Event step="656" time="4" value="0.1" property="hue" ease="linear" type="tweenStageHue" startValue="0"/>
+		<Event step="656" time="0" value="-50" property="value" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
 		<Event step="656" time="2" value="1" property="x" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="658" time="2" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="GlitchEffect"/>
+		<Event step="658" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
 		<Event step="658" time="2" value="-19" property="y" ease="cubeInOut" type="tweenShaderProperty" startValue="-20" name="mirror"/>
-		<Event step="660" time="4" value="0.2" ease="linear" type="tweenStageHue" startValue="0.1"/>
+		<Event step="660" time="4" value="0.2" property="hue" ease="linear" type="tweenStageHue" startValue="0.1"/>
 		<Event step="662" time="2" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="GlitchEffect"/>
+		<Event step="662" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
 		<Event step="662" time="2" value="-18" property="y" ease="cubeInOut" type="tweenShaderProperty" startValue="-19" name="mirror"/>
 		<Event step="664" time="2" value="-1" property="y" ease="cubeInOut" type="tweenShaderProperty" startValue="-2" name="mirror"/>
-		<Event step="664" time="4" value="0.3" ease="linear" type="tweenStageHue" startValue="0.2"/>
+		<Event step="664" time="4" value="0.3" property="hue" ease="linear" type="tweenStageHue" startValue="0.2"/>
 		<Event step="664" time="2" value="0" property="x" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
 		<Event step="664" time="2" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="GlitchEffect"/>
-		<Event step="668" time="4" value="0.4" ease="linear" type="tweenStageHue" startValue="0.3"/>
+		<Event step="664" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="668" time="4" value="0.4" property="hue" ease="linear" type="tweenStageHue" startValue="0.3"/>
 		<Event step="668" time="2" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="GlitchEffect"/>
+		<Event step="668" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-50" name="custY"/>
+		<Event step="668" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
 		<Event step="668" time="2" value="0" property="y" ease="cubeInOut" type="tweenShaderProperty" startValue="-1" name="mirror"/>
-		<Event step="672" time="12" value="0" ease="linear" type="tweenStageHue" startValue="0.4"/>
+		<Event step="672" time="12" value="0" property="hue" ease="linear" type="tweenStageHue" startValue="0.4"/>
 		<Event step="704" time="4" value="0.2" property="x" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="BarrelBlurEffect"/>
 		<Event step="704" time="4" value="1.4" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="BarrelBlurEffect"/>
 		<Event step="717" time="4" value="-0.2" property="x" ease="cubeInOut" type="tweenShaderProperty" startValue="0.2" name="BarrelBlurEffect"/>
@@ -243,76 +288,173 @@
 		<Event step="764" time="1" value="0" property="y" ease="cubeInOut" type="tweenShaderProperty" startValue="0.1" name="BarrelBlurEffect"/>
 		<Event step="765" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.4" name="BarrelBlurEffect"/>
 		<Event step="776" type="addHUDZoom" value="0.11"/>
+		<Event step="776" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
 		<Event step="776" type="addCameraZoom" value="0.12"/>
-		<Event step="785" type="addCameraZoom" value="0.12"/>
-		<Event step="785" type="addHUDZoom" value="0.11"/>
+		<Event step="784" type="addCameraZoom" value="0.12"/>
+		<Event step="784" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="784" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="784" type="addHUDZoom" value="0.11"/>
 		<Event step="791" type="addCameraZoom" value="0.12"/>
+		<Event step="791" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="791" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
 		<Event step="791" type="addHUDZoom" value="0.11"/>
+		<Event step="796" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
 		<Event step="796" type="addCameraZoom" value="0.12"/>
+		<Event step="796" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
 		<Event step="796" type="addHUDZoom" value="0.11"/>
-		<Event step="802" type="addCameraZoom" value="0.12"/>
-		<Event step="802" type="addHUDZoom" value="0.11"/>
-		<Event step="810" type="addCameraZoom" value="0.12"/>
-		<Event step="810" type="addHUDZoom" value="0.11"/>
-		<Event step="818" type="addCameraZoom" value="0.12"/>
-		<Event step="818" type="addHUDZoom" value="0.11"/>
-		<Event step="823" type="addHUDZoom" value="0.11"/>
-		<Event step="823" type="addCameraZoom" value="0.12"/>
+		<Event step="800" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="800" type="addCameraZoom" value="0.12"/>
+		<Event step="800" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="800" type="addHUDZoom" value="0.11"/>
+		<Event step="808" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="808" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="808" type="addCameraZoom" value="0.12"/>
+		<Event step="808" type="addHUDZoom" value="0.11"/>
+		<Event step="816" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="816" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="816" type="addCameraZoom" value="0.12"/>
+		<Event step="816" type="addHUDZoom" value="0.11"/>
+		<Event step="822" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="822" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="822" type="addHUDZoom" value="0.11"/>
+		<Event step="822" type="addCameraZoom" value="0.12"/>
 		<Event step="828" type="addCameraZoom" value="0.12"/>
+		<Event step="828" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="828" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
 		<Event step="828" type="addHUDZoom" value="0.11"/>
-		<Event step="833" type="addCameraZoom" value="0.12"/>
-		<Event step="833" type="addHUDZoom" value="0.11"/>
-		<Event step="842" type="addCameraZoom" value="0.12"/>
-		<Event step="842" type="addHUDZoom" value="0.11"/>
-		<Event step="850" type="addCameraZoom" value="0.12"/>
-		<Event step="850" type="addHUDZoom" value="0.11"/>
-		<Event step="856" type="addCameraZoom" value="0.12"/>
-		<Event step="856" type="addHUDZoom" value="0.11"/>
-		<Event step="861" type="addCameraZoom" value="0.12"/>
-		<Event step="861" type="addHUDZoom" value="0.11"/>
-		<Event step="866" type="addCameraZoom" value="0.12"/>
-		<Event step="866" type="addHUDZoom" value="0.11"/>
+		<Event step="832" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="832" type="addCameraZoom" value="0.12"/>
+		<Event step="832" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="832" type="addHUDZoom" value="0.11"/>
+		<Event step="840" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="840" type="addCameraZoom" value="0.12"/>
+		<Event step="840" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="840" type="addHUDZoom" value="0.11"/>
+		<Event step="848" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="848" type="addCameraZoom" value="0.12"/>
+		<Event step="848" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="848" type="addHUDZoom" value="0.11"/>
+		<Event step="853" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="853" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="853" type="addCameraZoom" value="0.12"/>
+		<Event step="853" type="addHUDZoom" value="0.11"/>
+		<Event step="860" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="860" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="860" type="addCameraZoom" value="0.12"/>
+		<Event step="860" type="addHUDZoom" value="0.11"/>
+		<Event step="864" type="addCameraZoom" value="0.12"/>
+		<Event step="864" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="864" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="864" type="addHUDZoom" value="0.11"/>
 		<Event step="874" type="addCameraZoom" value="0.12"/>
+		<Event step="874" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="874" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
 		<Event step="874" type="addHUDZoom" value="0.11"/>
-		<Event step="883" type="addCameraZoom" value="0.12"/>
-		<Event step="883" type="addHUDZoom" value="0.11"/>
-		<Event step="889" type="addCameraZoom" value="0.12"/>
-		<Event step="889" type="addHUDZoom" value="0.11"/>
-		<Event step="894" type="addHUDZoom" value="0.11"/>
-		<Event step="894" type="addCameraZoom" value="0.12"/>
+		<Event step="881" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="881" type="addCameraZoom" value="0.12"/>
+		<Event step="881" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="881" type="addHUDZoom" value="0.11"/>
+		<Event step="888" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="888" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="888" type="addCameraZoom" value="0.12"/>
+		<Event step="888" type="addHUDZoom" value="0.11"/>
+		<Event step="893" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="893" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="893" type="addHUDZoom" value="0.11"/>
+		<Event step="893" type="addCameraZoom" value="0.12"/>
 		<Event step="894" time="2" value="0.5" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="grey"/>
 		<Event step="896" time="4" value="0.05" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="SpeedEffect"/>
 		<Event step="896" time="4" value="0.3" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="0.5" name="grey"/>
-		<Event step="898" type="addCameraZoom" value="0.12"/>
-		<Event step="898" type="addHUDZoom" value="0.11"/>
-		<Event step="906" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="913" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="920" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="926" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="932" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="940" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="947" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="953" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="959" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
+		<Event step="904" type="addHUDZoom" value="0.11"/>
+		<Event step="904" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="904" type="addCameraZoom" value="0.12"/>
+		<Event step="904" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="912" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="912" type="addCameraZoom" value="0.12"/>
+		<Event step="912" type="addHUDZoom" value="0.11"/>
+		<Event step="912" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="919" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="919" type="addCameraZoom" value="0.12"/>
+		<Event step="919" type="addHUDZoom" value="0.11"/>
+		<Event step="919" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="924" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="924" type="addCameraZoom" value="0.12"/>
+		<Event step="924" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="924" type="addHUDZoom" value="0.11"/>
+		<Event step="928" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="928" type="addCameraZoom" value="0.12"/>
+		<Event step="928" type="addHUDZoom" value="0.11"/>
+		<Event step="928" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="936" type="addCameraZoom" value="0.12"/>
+		<Event step="936" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="936" type="addHUDZoom" value="0.11"/>
+		<Event step="936" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="944" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="944" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="944" type="addCameraZoom" value="0.12"/>
+		<Event step="944" type="addHUDZoom" value="0.11"/>
+		<Event step="950" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="950" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="950" type="addHUDZoom" value="0.11"/>
+		<Event step="950" type="addCameraZoom" value="0.12"/>
+		<Event step="956" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="956" type="addCameraZoom" value="0.12"/>
+		<Event step="956" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="956" type="addHUDZoom" value="0.11"/>
+		<Event step="960" type="addCameraZoom" value="0.12"/>
+		<Event step="960" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="960" type="addHUDZoom" value="0.11"/>
+		<Event step="960" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
 		<Event step="961" time="2" value="0.8" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="0.3" name="grey"/>
 		<Event step="963" time="4" value="0.5" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="0.8" name="grey"/>
-		<Event step="963" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="971" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="979" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="985" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="991" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="995" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="1004" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
-		<Event step="1011" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
+		<Event step="968" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="968" type="addCameraZoom" value="0.12"/>
+		<Event step="968" type="addHUDZoom" value="0.11"/>
+		<Event step="968" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="976" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="976" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="976" type="addCameraZoom" value="0.12"/>
+		<Event step="976" type="addHUDZoom" value="0.11"/>
+		<Event step="981" type="addCameraZoom" value="0.12"/>
+		<Event step="981" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="981" type="addHUDZoom" value="0.11"/>
+		<Event step="981" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="988" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="988" type="addCameraZoom" value="0.12"/>
+		<Event step="988" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="988" type="addHUDZoom" value="0.11"/>
+		<Event step="992" type="addCameraZoom" value="0.12"/>
+		<Event step="992" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="992" type="addHUDZoom" value="0.11"/>
+		<Event step="992" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="1002" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="1002" type="addCameraZoom" value="0.12"/>
+		<Event step="1002" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="1002" type="addHUDZoom" value="0.11"/>
+		<Event step="1009" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="0" name="custY"/>
+		<Event step="1009" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="1009" type="addCameraZoom" value="0.12"/>
+		<Event step="1009" type="addHUDZoom" value="0.11"/>
+		<Event step="1016" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="1016" type="addHUDZoom" value="0.11"/>
+		<Event step="1016" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
 		<Event step="1016" time="6" value="20" property="angle" ease="smootherStepInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
+		<Event step="1016" type="addCameraZoom" value="0.12"/>
 		<Event step="1016" time="6" value="1.7" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
-		<Event step="1017" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.06" name="BarrelBlurEffect"/>
+		<Event step="1021" time="0" value="5" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
+		<Event step="1021" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="1021" type="addHUDZoom" value="0.11"/>
+		<Event step="1021" type="addCameraZoom" value="0.12"/>
 		<Event step="1022" time="4" value="0" property="angle" ease="quartOut" type="tweenShaderProperty" startValue="20" name="mirror"/>
 		<Event step="1022" time="2" value="-1" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="0.5" name="grey"/>
 		<Event step="1022" time="4" value="1" property="zoom" ease="quintOut" type="tweenShaderProperty" startValue="1.7" name="mirror"/>
 		<Event step="1022" time="4" value="0" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="0.05" name="SpeedEffect"/>
+		<Event step="1024" type="addCameraZoom" value="0.12"/>
+		<Event step="1024" type="addHUDZoom" value="0.11"/>
+		<Event step="1024" time="0" value="0.2" property="hue" ease="linear" type="tweenStageHue" startValue="0"/>
 		<Event step="1024" time="2" value="0.1" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="-1" name="grey"/>
-		<Event step="1024" time="0" value="0.2" property="hue" ease="cubeInOut" type="tweenShaderProperty" startValue="0.2" name="colorswap"/>
+		<Event step="1025" time="12" value="0" property="value" ease="expoOut" type="tweenModifierValue" startValue="-75" name="custY"/>
+		<Event step="1025" time="0" value="0" property="center" ease="cubeInOut" type="tweenModifierValue" startValue="5" name="custY"/>
 		<Event step="1040" time="4" value="1" property="x" ease="expoOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="1040" time="4" value="45" property="angle" ease="expoOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="1048" time="4" value="2" property="x" ease="expoOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
@@ -334,10 +476,10 @@
 		<Event step="1145" time="4" value="0" property="y" ease="cubeInOut" type="tweenShaderProperty" startValue="2" name="mirror"/>
 		<Event step="1147" time="4" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.3" name="mirror"/>
 		<Event step="1216" time="32" value="5" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
-		<Event step="1216" time="32" value="0" ease="linear" type="tweenStageHue" startValue="1"/>
+		<Event step="1216" time="32" value="0.2" property="hue" ease="linear" type="tweenStageHue" startValue="1"/>
 		<Event step="1216" time="32" value="16" property="x" ease="linear" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="1216" time="32" value="16" property="y" ease="linear" type="tweenShaderProperty" startValue="0" name="mirror"/>
-		<Event step="1246" time="4" value="1" property="zoom" ease="expoIn" type="tweenShaderProperty" startValue="0" name="mirror"/>
+		<Event step="1248" time="8" value="1" property="zoom" ease="expoOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="1278" time="4" value="1.5" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
 		<Event step="1280" time="4" value="-10" property="angle" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="1280" time="28" value="10" property="x" ease="circOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
@@ -436,7 +578,6 @@
 		<Event step="2036" time="12" value="30" property="angle" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="2036" time="12" value="0.4" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="0.6" name="mirror"/>
 		<Event step="2048" time="4" value="5" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="sparks"/>
-		<Event step="2048" time="0" value="-0.1" property="hue" ease="cubeInOut" type="tweenShaderProperty" startValue="-0.1" name="colorswap"/>
 		<Event step="2048" time="0" value="0" property="y" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
 		<Event step="2048" time="4" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="10" name="MosaicEffect"/>
 		<Event step="2048" time="4" value="2" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="vignette"/>
@@ -450,6 +591,7 @@
 		<Event step="2048" time="4" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="GlitchEffect"/>
 		<Event step="2048" time="0" value="0" property="red" ease="cubeInOut" type="tweenShaderProperty" startValue="0.82" name="sparks"/>
 		<Event step="2048" time="2" value="0" property="effect" ease="cubeInOut" type="tweenShaderProperty" startValue="0.2" name="bars"/>
+		<Event step="2048" time="0" value="-0.1" property="hue" ease="linear" type="tweenStageHue" startValue="0.2"/>
 		<Event step="2048" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="0.5" name="mirror"/>
 		<Event step="2048" time="8" value="0" property="strength" ease="expoOut" type="tweenShaderProperty" startValue="6" name="BreakG"/>
 		<Event step="2086" time="4" value="2" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
@@ -630,9 +772,9 @@
 		<Event step="3066" time="4" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.4" name="mirror"/>
 		<Event step="3071" time="0" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="-0.1" name="grey"/>
 		<Event step="3071" time="0" value="0" property="brightness" ease="cubeInOut" type="tweenShaderProperty" startValue="-0.3" name="Bloom"/>
+		<Event step="3071" time="0" value="0" property="hue" ease="linear" type="tweenStageHue" startValue="-0.1"/>
 		<Event step="3071" time="0" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="alpha"/>
-		<Event step="3071" time="0" value="0" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="0.04" name="mirror"/>
-		<Event step="3071" time="0" value="0" property="hue" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="colorswap"/>
+		<Event step="3072" time="0" value="0" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="0.04" name="mirror"/>
 		<Event step="3072" time="0" value="0" property="size" ease="cubeInOut" type="tweenShaderProperty" startValue="140" name="sparks"/>
 		<Event step="3264" time="4" value="0" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="0.2" name="mirror"/>
 		<Event step="3264" time="2" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="0.9" name="mirror"/>
@@ -645,11 +787,11 @@
 		<Event step="3328" time="4" value="30" property="angle" ease="expoOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="3328" time="4" value="-1" property="x" ease="expoOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="3328" time="4" value="0" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="0.4" name="GlitchEffect"/>
+		<Event step="3328" time="248" value="29.9" property="hue" ease="linear" type="tweenStageHue" startValue="0"/>
 		<Event step="3328" time="0" value="140" property="size" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="sparks"/>
 		<Event step="3328" time="4" value="0.4" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="3328" time="4" value="2" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
 		<Event step="3328" time="248" value="-20" property="warp" ease="linear" type="tweenShaderProperty" startValue="5" name="sparks"/>
-		<Event step="3328" time="248" value="24.9" property="hue" ease="linear" type="tweenShaderProperty" startValue="0.1" name="colorswap"/>
 		<Event step="3332" time="4" value="0" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="0.4" name="mirror"/>
 		<Event step="3332" time="4" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="2" name="mirror"/>
 		<Event step="3336" time="4" value="-2" property="x" ease="expoOut" type="tweenShaderProperty" startValue="-1" name="mirror"/>
@@ -868,20 +1010,20 @@
 		<Event step="3576" time="4" value="-0.4" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="3580" time="4" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="2" name="mirror"/>
 		<Event step="3580" time="4" value="0" property="warp" ease="cubeInOut" type="tweenShaderProperty" startValue="-0.4" name="mirror"/>
+		<Event step="3584" time="0" value="-0.1" property="hue" ease="linear" type="tweenStageHue" startValue="29.9"/>
 		<Event step="3584" time="44" value="720" property="angle" ease="smootherStepInOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
-		<Event step="3584" time="0" value="-0.1" property="hue" ease="cubeInOut" type="tweenShaderProperty" startValue="25" name="colorswap"/>
 		<Event step="3584" time="0" value="-0.1" property="strength" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="negative"/>
+		<Event step="3632" time="0" value="0" property="hue" ease="linear" type="tweenStageHue" startValue="-0.1"/>
 		<Event step="3632" time="4" value="90" property="angle" ease="expoOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
-		<Event step="3632" time="0" value="0" property="hue" ease="cubeInOut" type="tweenShaderProperty" startValue="-0.1" name="colorswap"/>
+		<Event step="3640" time="0" value="0.1" property="hue" ease="linear" type="tweenStageHue" startValue="0"/>
 		<Event step="3640" time="4" value="180" property="angle" ease="expoOut" type="tweenShaderProperty" startValue="90" name="mirror"/>
-		<Event step="3640" time="0" value="0.1" property="hue" ease="cubeInOut" type="tweenShaderProperty" startValue="0" name="colorswap"/>
+		<Event step="3648" time="0" value="-0.2" property="hue" ease="linear" type="tweenStageHue" startValue="0.1"/>
 		<Event step="3648" time="32" value="720" property="angle" ease="smootherStepInOut" type="tweenShaderProperty" startValue="180" name="mirror"/>
-		<Event step="3648" time="0" value="-0.2" property="hue" ease="cubeInOut" type="tweenShaderProperty" startValue="0.1" name="colorswap"/>
+		<Event step="3680" time="0" value="0.3" property="hue" ease="linear" type="tweenStageHue" startValue="-0.2"/>
 		<Event step="3680" time="16" value="540" property="angle" ease="cubeInOut" type="tweenShaderProperty" startValue="720" name="mirror"/>
-		<Event step="3680" time="0" value="0.3" property="hue" ease="cubeInOut" type="tweenShaderProperty" startValue="-0.2" name="colorswap"/>
+		<Event step="3696" time="0" value="-0.4" property="hue" ease="linear" type="tweenStageHue" startValue="0.3"/>
 		<Event step="3696" time="16" value="360" property="angle" ease="smootherStepInOut" type="tweenShaderProperty" startValue="540" name="mirror"/>
-		<Event step="3696" time="0" value="-0.4" property="hue" ease="cubeInOut" type="tweenShaderProperty" startValue="0.3" name="colorswap"/>
-		<Event step="3712" time="0" value="0.5" property="hue" ease="cubeInOut" type="tweenShaderProperty" startValue="-0.4" name="colorswap"/>
+		<Event step="3712" time="0" value="0.5" property="hue" ease="linear" type="tweenStageHue" startValue="-0.4"/>
 		<Event step="3715" time="56" value="0" property="angle" ease="cubeInOut" type="tweenShaderProperty" startValue="20" name="mirror"/>
 		<Event step="3715" time="4" value="1.5" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
 		<Event step="3715" time="56" value="100" property="x" ease="cubeOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
@@ -889,7 +1031,7 @@
 		<Event step="3774" time="4" value="1.5" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1" name="mirror"/>
 		<Event step="3776" time="44" value="100" property="y" ease="cubeOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="3776" time="44" value="0" property="angle" ease="cubeOut" type="tweenShaderProperty" startValue="20" name="mirror"/>
-		<Event step="3776" time="0" value="-0.1" property="hue" ease="cubeInOut" type="tweenShaderProperty" startValue="0.1" name="colorswap"/>
+		<Event step="3780" time="0" value="-0.1" property="hue" ease="linear" type="tweenStageHue" startValue="0.5"/>
 		<Event step="3818" time="4" value="1" property="zoom" ease="cubeInOut" type="tweenShaderProperty" startValue="1.5" name="mirror"/>
 		<Event step="3840" time="4" value="180" property="angle" ease="expoOut" type="tweenShaderProperty" startValue="0" name="mirror"/>
 		<Event step="3840" time="2" value="0.26" property="effect" ease="cubeOut" type="tweenShaderProperty" startValue="0" name="bars"/>

@@ -79,7 +79,7 @@
 		{
 			"params": [
 				"bf",
-				"TaroOnii"
+				"TaroOniiNoRTX"
 			],
 			"time": 109714.285714286,
 			"name": "Change Characters"
@@ -136,7 +136,7 @@
 		{
 			"params": [
 				"bf",
-				"TaroOnii"
+				"TaroOniiNoRTX"
 			],
 			"name": "Change Characters",
 			"time": 178339.285714286
